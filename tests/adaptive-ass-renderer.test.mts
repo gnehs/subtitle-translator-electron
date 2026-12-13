@@ -164,3 +164,47 @@ test("exposes an event stream useful to callers without assuming one-to-one mapp
   assert.equal(result.events[0]?.sourceCueId, 0);
   assert.equal(result.events[1]?.targetCueId, "one-target-0");
 });
+
+test("stretches sub-centisecond cues instead of failing the render", () => {
+  const result = renderAdaptiveAss(
+    [
+      sourceCue("Why?", 502_780, 503_020),
+      // Speech-recognition output sometimes emits 1 ms cues.
+      sourceCue("That.", 503_020, 503_021),
+    ],
+    [
+      scene(0, 1, [
+        translationBlock("b1", 0, 0, [0], ["為什麼？"]),
+        translationBlock("b2", 1, 1, [1], ["那個。"]),
+      ]),
+    ],
+  );
+
+  assert.equal(result.violations.some((item) => item.severity === "error"), false);
+  assert.equal(
+    result.violations.filter(
+      (item) => item.code === "adaptive.ass.timestampResolution",
+    ).length,
+    2,
+  );
+  assert.deepEqual(
+    [result.originalEvents[1], result.translationEvents[1]].map((event) => [
+      event?.startMs,
+      event?.endMs,
+    ]),
+    [
+      [503_020, 503_030],
+      [503_020, 503_030],
+    ],
+  );
+  const events = dialogueEvents(result.content);
+  assert.deepEqual(
+    events.filter((event) => event.Text.includes("That") || event.Text.includes("那個")).map(
+      (event) => [event.Start, event.End],
+    ),
+    [
+      ["0:08:23.02", "0:08:23.03"],
+      ["0:08:23.02", "0:08:23.03"],
+    ],
+  );
+});

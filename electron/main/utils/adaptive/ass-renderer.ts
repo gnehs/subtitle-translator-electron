@@ -326,6 +326,20 @@ function assCentiseconds(milliseconds: number): number {
   return Math.max(0, Math.round(milliseconds / 10));
 }
 
+/**
+ * ASS stores centiseconds, so a sub-centisecond cue would collapse to zero
+ * length. Stretch its end to the next centisecond so it stays serializable.
+ */
+function fitAssResolution(
+  startMs: number,
+  endMs: number,
+): { endMs: number; stretched: boolean } {
+  if (assCentiseconds(endMs) > assCentiseconds(startMs)) {
+    return { endMs, stretched: false };
+  }
+  return { endMs: (assCentiseconds(startMs) + 1) * 10, stretched: true };
+}
+
 function styleLine({
   name,
   font,
@@ -570,24 +584,28 @@ export function renderAdaptiveAss(
   const originalEvents: AdaptiveAssEvent[] = [];
   sourceCues.forEach((cue, sourceCueId) => {
     const startMs = parseTimestamp(cue.data.start);
-    const endMs = parseTimestamp(cue.data.end);
-    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || startMs >= endMs) {
+    const sourceEndMs = parseTimestamp(cue.data.end);
+    if (
+      !Number.isFinite(startMs) ||
+      !Number.isFinite(sourceEndMs) ||
+      startMs >= sourceEndMs
+    ) {
       // `renderAdaptiveSrt` already reports the source timestamp violation;
       // avoid serializing an event whose ASS centisecond interval is invalid.
       return;
     }
     const text = escapeAdaptiveAssText(cue.data.text);
     if (!includeEmptySourceCues && text.length === 0) return;
-    if (assCentiseconds(endMs) <= assCentiseconds(startMs)) {
+    const { endMs, stretched } = fitAssResolution(startMs, sourceEndMs);
+    if (stretched) {
       violations.push(
         violation(
           "adaptive.ass.timestampResolution",
-          "error",
-          "Source cue duration is shorter than ASS centisecond precision.",
-          { sourceCueId, startMs, endMs },
+          "warning",
+          "Source cue was extended to ASS centisecond precision.",
+          { sourceCueId, startMs, endMs: sourceEndMs },
         ),
       );
-      return;
     }
     originalEvents.push({
       kind: "original",
@@ -622,16 +640,16 @@ export function renderAdaptiveAss(
       );
       continue;
     }
-    if (assCentiseconds(cue.endMs) <= assCentiseconds(cue.startMs)) {
+    const { endMs, stretched } = fitAssResolution(cue.startMs, cue.endMs);
+    if (stretched) {
       violations.push(
         violation(
           "adaptive.ass.timestampResolution",
-          "error",
-          "Adaptive target duration is shorter than ASS centisecond precision.",
+          "warning",
+          "Adaptive target cue was extended to ASS centisecond precision.",
           { targetCueId: cue.id, startMs: cue.startMs, endMs: cue.endMs },
         ),
       );
-      continue;
     }
     const text = escapeAdaptiveAssText(cue.renderedText);
     if (text.length === 0) {
@@ -652,7 +670,7 @@ export function renderAdaptiveAss(
       style: translationStyle,
       name: translationName,
       startMs: cue.startMs,
-      endMs: cue.endMs,
+      endMs,
       text,
       sourceStart: cue.sourceStart,
       sourceEnd: cue.sourceEnd,
