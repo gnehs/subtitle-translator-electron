@@ -141,6 +141,7 @@ export async function processStrictTranslationFile(
     usageRecords,
     analysisCache,
   } = input;
+  const sessionId = randomUUID();
   const sendStrictProgress = (progress: BatchProgress): void => {
     input.sendProgress({
       ...progress,
@@ -267,6 +268,7 @@ export async function processStrictTranslationFile(
             requestRateLimiter,
             abortSignal,
             requestAttemptOffset: analysisRequestAttemptOffset,
+            sessionId,
             onUsage: (usage) => {
               usageRecords.push(usage);
               analysisRequestAttemptOffset = Math.max(
@@ -364,6 +366,7 @@ export async function processStrictTranslationFile(
             requestRateLimiter,
             abortSignal,
             requestAttemptOffset,
+            sessionId,
             onUsage: (usage) => {
               usageRecords.push(usage);
               requestAttemptOffset = Math.max(

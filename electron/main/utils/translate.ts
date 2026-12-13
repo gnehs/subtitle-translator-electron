@@ -4,7 +4,7 @@ import { parseSync, stringifySync, type NodeList } from "subtitle";
 import assParser from "ass-parser";
 import assStringify from "ass-stringify";
 import { generateText, NoObjectGeneratedError, Output, streamText } from "ai";
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { createChatProvider } from "./ai-provider.ts";
 import { translationErrorCodes } from "../../shared/translation-error-codes.ts";
 import type { RequestRateLimiter } from "./request-rate-limiter.ts";
 import { compactRepetitiveSubtitleText } from "./subtitle-chunks.ts";
@@ -370,19 +370,6 @@ export function getSubtitleCues(parsedSubtitle: ParsedSubtitle): SubtitleCue[] {
     : parsedSubtitle.events;
 }
 
-function getAi({ apiKey, apiHost }: { apiKey: string; apiHost: string }) {
-  return createOpenAICompatible({
-    name: "openai",
-    apiKey: apiKey,
-    baseURL: apiHost,
-    headers: {
-      // OpenRouter Headers
-      "HTTP-Referer": "https://github.com/gnehs/subtitle-translator-electron",
-      "X-Title": "Subtitle Translator",
-    },
-  });
-}
-
 function getFirstValidApiKey(apiKeys: readonly string[]): string {
   const apiKey = apiKeys
     .map((key) => key.trim())
@@ -519,6 +506,7 @@ async function translateSubtitleChunk(
     abortSignal,
     onUsage,
     requestAttemptOffset = 0,
+    sessionId,
   }: {
     apiKeys: string[];
     apiHost: string;
@@ -531,6 +519,7 @@ async function translateSubtitleChunk(
     abortSignal?: AbortSignal;
     onUsage?: UsageCallback;
     requestAttemptOffset?: number;
+    sessionId?: string;
   }
 ) {
   if (core.length === 0) return [];
@@ -539,7 +528,11 @@ async function translateSubtitleChunk(
   const compactedCore = core.map(compactRepetitiveSubtitleText);
   const compactedAfter = after.map(compactRepetitiveSubtitleText);
 
-  const ai = getAi({ apiKey: getFirstValidApiKey(apiKeys), apiHost });
+  const ai = createChatProvider({
+    apiKey: getFirstValidApiKey(apiKeys),
+    apiHost,
+    sessionId,
+  });
 
   const systemPrompt = prompt
     .replaceAll("{{lang}}", lang)
@@ -862,6 +855,7 @@ async function analyzeSubtitlesForContext(
     abortSignal,
     onUsage,
     requestAttemptOffset = 0,
+    sessionId,
   }: {
     apiKeys: string[];
     apiHost: string;
@@ -872,12 +866,17 @@ async function analyzeSubtitlesForContext(
     abortSignal?: AbortSignal;
     onUsage?: UsageCallback;
     requestAttemptOffset?: number;
+    sessionId?: string;
   }
 ): Promise<string> {
   const sampledSubtitles = sampleSubtitlesForAnalysis(subtitles);
   if (sampledSubtitles.length === 0) return "";
 
-  const ai = getAi({ apiKey: getFirstValidApiKey(apiKeys), apiHost });
+  const ai = createChatProvider({
+    apiKey: getFirstValidApiKey(apiKeys),
+    apiHost,
+    sessionId,
+  });
 
   await requestRateLimiter?.waitForSlot(abortSignal);
   const requestStartedAt = Date.now();

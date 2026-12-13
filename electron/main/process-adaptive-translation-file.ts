@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -396,6 +397,7 @@ export async function processAdaptiveTranslationFile(
 ): Promise<void> {
   const { params, abortSignal } = input;
   throwIfAborted(abortSignal);
+  const sessionId = randomUUID();
 
   const sourceDocument = readSourceDocument(input);
   const sourceName = sourceDocument.sourceName;
@@ -579,6 +581,7 @@ export async function processAdaptiveTranslationFile(
           : await generateTranslationBrief(subtitles, {
               apiKeys: params.apiKeys,
               apiHost: params.apiHost,
+              sessionId,
               model: params.model,
               targetLanguage: params.lang,
               temperature: 0.3,
@@ -611,6 +614,7 @@ export async function processAdaptiveTranslationFile(
   const baseClient = input.modelClient ?? createAiSdkAdaptiveModelClient({
     apiKeys: params.apiKeys,
     apiHost: params.apiHost,
+    sessionId,
     model: params.model,
     targetLanguage: params.lang,
     adaptivePrompt: prompts.adaptivePrompt,

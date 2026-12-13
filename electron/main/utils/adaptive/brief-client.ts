@@ -1,5 +1,5 @@
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText as aiGenerateText, Output } from "ai";
+import { createChatProvider } from "../ai-provider.ts";
 import type { RequestRateLimiter } from "../request-rate-limiter.ts";
 import {
   createEmptyTranslationBrief,
@@ -96,6 +96,7 @@ export interface TranslationBriefClientOptions {
   apiKey?: string;
   apiKeys?: readonly string[];
   apiHost?: string;
+  sessionId?: string;
   model?: string;
   targetLanguage?: string;
   lang?: string;
@@ -147,14 +148,10 @@ function getFirstValidApiKey(options: TranslationBriefClientOptions): string {
 }
 
 function createAi(options: TranslationBriefClientOptions) {
-  return createOpenAICompatible({
-    name: "openai",
+  return createChatProvider({
     apiKey: getFirstValidApiKey(options),
-    baseURL: options.apiHost?.trim() || DEFAULT_API_HOST,
-    headers: {
-      "HTTP-Referer": "https://github.com/gnehs/subtitle-translator-electron",
-      "X-Title": "Subtitle Translator",
-    },
+    apiHost: options.apiHost?.trim() || DEFAULT_API_HOST,
+    sessionId: options.sessionId,
   });
 }
 

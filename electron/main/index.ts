@@ -49,6 +49,7 @@ import {
 import { fetchAvailableModels } from "./utils/models";
 import { RequestRateLimiter } from "./utils/request-rate-limiter";
 import { isAllowedApiHost } from "./utils/api-host";
+import { setClientVersion } from "./utils/ai-provider";
 import { getRetryAfterMsFromHeaders } from "./utils/retry-after";
 import { getErrorDetails } from "./utils/error-details";
 import { getAdaptiveInputValidationError } from "./utils/adaptive/input-validation";
@@ -98,6 +99,8 @@ if (release().startsWith("6.1")) app.disableHardwareAcceleration();
 
 // Set application name for Windows 10+ notifications
 if (process.platform === "win32") app.setAppUserModelId(app.getName());
+
+setClientVersion(app.getVersion());
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -155,7 +158,7 @@ const translationParamsSchema = z.object({
       message: "At least one API key is required",
     }),
   apiHost: z.string().trim().min(1).refine(isAllowedApiHost, {
-    message: "API host must use HTTPS unless it is a local server",
+    message: "API host must be an HTTP or HTTPS URL",
   }),
   model: z.string().min(1),
   prompt: z.string(),
@@ -948,7 +951,7 @@ ipcMain.handle("list-models", async (event, request: unknown) => {
     .object({
       apiKey: z.string().min(1),
       apiHost: z.string().trim().min(1).refine(isAllowedApiHost, {
-        message: "API host must use HTTPS unless it is a local server",
+        message: "API host must be an HTTP or HTTPS URL",
       }),
     })
     .parse(request);

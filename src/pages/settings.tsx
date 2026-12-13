@@ -117,6 +117,22 @@ function getConnectionErrorKey(error: unknown) {
   return "api.connection.failed";
 }
 
+function isUnencryptedRemoteHost(apiHost: string) {
+  try {
+    const { protocol, hostname } = new URL(apiHost);
+    if (protocol !== "http:") return false;
+    const host = hostname.toLowerCase();
+    return !(
+      host === "localhost" ||
+      host.endsWith(".localhost") ||
+      host === "127.0.0.1" ||
+      host === "[::1]"
+    );
+  } catch {
+    return false;
+  }
+}
+
 const providerPresets = {
   openrouter: {
     label: "api.presets.openrouter",
@@ -129,6 +145,10 @@ const providerPresets = {
   "vercel-gateway": {
     label: "api.presets.vercel_gateway",
     host: "https://ai-gateway.vercel.sh/v1",
+  },
+  "opencode-go": {
+    label: "api.presets.opencode_go",
+    host: "https://opencode.ai/inference/go/openai/v1",
   },
   "openai-compatible": {
     label: "api.presets.openai_compatible",
@@ -422,6 +442,11 @@ export default function Settings() {
                       value={host}
                       onChange={(event) => setHost(event.target.value)}
                     />
+                    {isUnencryptedRemoteHost(normalizedApiHost) && (
+                      <FieldDescription className="text-destructive">
+                        {t("api.host.insecure")}
+                      </FieldDescription>
+                    )}
                   </Field>
                   <Field>
                     <div className="flex flex-wrap items-center gap-3">

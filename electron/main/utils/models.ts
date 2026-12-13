@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AvailableModel } from "../../../src/types/electron-api";
+import { getClientUserAgent } from "./ai-provider";
 import { parseAllowedApiHost } from "./api-host";
 
 const modelListSchema = z.object({
@@ -34,6 +35,7 @@ export async function fetchAvailableModels({
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${apiKey}`,
+      "User-Agent": getClientUserAgent(),
     },
     signal: AbortSignal.timeout(10_000),
   });

@@ -1,4 +1,3 @@
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import {
   Output,
   stepCountIs,
@@ -8,6 +7,7 @@ import {
   type ToolSet,
 } from "ai";
 import { translationErrorCodes } from "../../../shared/translation-error-codes.ts";
+import { createChatProvider } from "../ai-provider.ts";
 import type { RequestRateLimiter } from "../request-rate-limiter.ts";
 import { TranslationOutputRepetitionGuard } from "../translation-output.ts";
 import type { AdaptiveAgentSession } from "./agent-tools.ts";
@@ -70,6 +70,7 @@ export interface AiSdkAdaptiveModelClientOptions {
   apiKey?: string;
   apiKeys?: readonly string[];
   apiHost: string;
+  sessionId?: string;
   model: string;
   targetLanguage?: string;
   adaptivePrompt?: string;
@@ -261,14 +262,10 @@ function throwIfAborted(signal?: AbortSignal): void {
 }
 
 function createAi(options: AiSdkAdaptiveModelClientOptions) {
-  return createOpenAICompatible({
-    name: "openai",
+  return createChatProvider({
     apiKey: getFirstValidApiKey(options),
-    baseURL: options.apiHost,
-    headers: {
-      "HTTP-Referer": "https://github.com/gnehs/subtitle-translator-electron",
-      "X-Title": "Subtitle Translator",
-    },
+    apiHost: options.apiHost,
+    sessionId: options.sessionId,
   });
 }
 
