@@ -29,6 +29,8 @@ export interface AdaptiveAssEvent {
   startMs: number;
   endMs: number;
   text: string;
+  /** Per-event vertical margin; omitted to use the style's MarginV. */
+  marginV?: number;
   sourceCueId?: number;
   sourceCueIds?: number[];
   sourceStart?: number;
@@ -129,8 +131,12 @@ const DEFAULT_TRANSLATION_STYLE = "ST Translation";
 const DEFAULT_ORIGINAL_STYLE = "ST Original";
 const DEFAULT_TRANSLATION_LAYER = 1;
 const DEFAULT_ORIGINAL_LAYER = 0;
-const DEFAULT_TRANSLATION_MARGIN_V = 24;
-const DEFAULT_ORIGINAL_MARGIN_V = 24;
+const DEFAULT_TRANSLATION_MARGIN_V = 12;
+const DEFAULT_ORIGINAL_MARGIN_V = 12;
+const STYLE_MARGIN_H = 20;
+const STACK_GAP = 2;
+const LINE_HEIGHT_SCALE = 1.2;
+const WIDE_CHARACTER = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/u;
 const DEFAULT_TRANSLATION_FONT_SIZE = 20;
 const DEFAULT_ORIGINAL_FONT_SIZE = 16;
 const DEFAULT_PLAY_RES_X = 384;
@@ -373,8 +379,8 @@ function styleLine({
     "1",
     "1",
     String(alignment),
-    "20",
-    "20",
+    String(STYLE_MARGIN_H),
+    String(STYLE_MARGIN_H),
     String(marginV),
     "1",
   ];
@@ -390,12 +396,66 @@ function dialogueLine(event: AdaptiveAssEvent): string {
     event.name,
     "0000",
     "0000",
-    "0000",
+    String(event.marginV ?? 0).padStart(4, "0"),
     "",
   ];
   // Text is intentionally the final field: commas are legal in ASS dialogue
   // text and must not be treated as field separators.
   return `Dialogue: ${fields.join(",")},${event.text}`;
+}
+
+function estimateWrappedLineCount(
+  text: string,
+  fontSize: number,
+  availableWidth: number,
+): number {
+  const visible = text.replace(/\{[^}]*\}/g, "");
+  return visible.split("\\N").reduce((count, line) => {
+    let width = 0;
+    for (const char of line) {
+      width += WIDE_CHARACTER.test(char) ? fontSize : fontSize * 0.55;
+    }
+    return count + Math.max(1, Math.ceil(width / availableWidth));
+  }, 0);
+}
+
+/**
+ * Lift each translation above the original lines shown during it, so the
+ * translation always sits directly over the smaller original at the bottom.
+ * Source and target timings are independent, so the lift is computed from the
+ * tallest original overlapping each translation event.
+ */
+function stackTranslationsAboveOriginals(
+  translationEvents: AdaptiveAssEvent[],
+  originalEvents: readonly AdaptiveAssEvent[],
+  {
+    originalFontSize,
+    originalMarginV,
+    playResX,
+  }: { originalFontSize: number; originalMarginV: number; playResX: number },
+): void {
+  const availableWidth = Math.max(1, playResX - STYLE_MARGIN_H * 2);
+  const lineHeight = Math.ceil(originalFontSize * LINE_HEIGHT_SCALE);
+  const originalHeights = originalEvents.map((event) =>
+    event.text.length === 0
+      ? 0
+      : estimateWrappedLineCount(event.text, originalFontSize, availableWidth) *
+        lineHeight,
+  );
+  for (const translation of translationEvents) {
+    let tallest = 0;
+    originalEvents.forEach((original, index) => {
+      if (
+        original.startMs < translation.endMs &&
+        translation.startMs < original.endMs
+      ) {
+        tallest = Math.max(tallest, originalHeights[index] ?? 0);
+      }
+    });
+    if (tallest > 0) {
+      translation.marginV = originalMarginV + tallest + STACK_GAP;
+    }
+  }
 }
 
 function splitRendererOptions(
@@ -483,7 +543,7 @@ function createAssDocument({
       name: originalStyle,
       font: originalFont,
       fontSize: originalFontSize,
-      alignment: 8,
+      alignment: 2,
       marginV: originalMarginV,
     }),
     styleLine({
@@ -680,6 +740,12 @@ export function renderAdaptiveAss(
       targetCueId: cue.id,
     });
   }
+
+  stackTranslationsAboveOriginals(translationEvents, originalEvents, {
+    originalFontSize,
+    originalMarginV,
+    playResX,
+  });
 
   const content = createAssDocument({
     originalEvents,

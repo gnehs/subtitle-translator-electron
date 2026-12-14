@@ -116,8 +116,38 @@ test("emits independent original and adaptive translation Dialogue streams", () 
   );
   assert.match(result.content, /Style: ST Original,Arial,16,/);
   assert.match(result.content, /Style: ST Translation,Noto Sans TC,20,/);
-  assert.match(result.content, /Style: ST Original,Arial,16,[^\n]*,8,20,20,24,1/);
-  assert.match(result.content, /Style: ST Translation,Noto Sans TC,20,[^\n]*,2,20,20,24,1/);
+  assert.match(result.content, /Style: ST Original,Arial,16,[^\n]*,2,20,20,12,1/);
+  assert.match(result.content, /Style: ST Translation,Noto Sans TC,20,[^\n]*,2,20,20,12,1/);
+});
+
+test("stacks each translation directly above the originals shown with it", () => {
+  const result = renderAdaptiveAss(
+    [
+      sourceCue("One line", 1_000, 2_000),
+      sourceCue("First line\nsecond line", 2_000, 3_000),
+      sourceCue("Alone", 5_000, 6_000),
+    ],
+    [
+      scene(0, 2, [
+        translationBlock("both", 0, 1, [0, 1], ["翻譯"]),
+        translationBlock("alone", 2, 2, [2], ["單獨"]),
+      ]),
+    ],
+  );
+
+  const translations = dialogueEvents(result.content).filter(
+    (event) => event.Style === "ST Translation",
+  );
+  // Tallest overlapping original is two 16px lines (20px each) over a 12px margin.
+  assert.deepEqual(
+    translations.map((event) => event.MarginV),
+    ["0054", "0034"],
+  );
+  assert.ok(
+    dialogueEvents(result.content)
+      .filter((event) => event.Style === "ST Original")
+      .every((event) => event.MarginV === "0000"),
+  );
 });
 
 test("supports one-to-many target blocks and ASS-safe markup", () => {
