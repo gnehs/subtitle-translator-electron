@@ -1,4 +1,5 @@
 import {
+  getSmallerAssFontSize,
   normalizeAssFontName,
   type AssBilingualFontOptions,
 } from "../ass-bilingual.ts";
@@ -18,19 +19,17 @@ import type {
 /** ASS event kinds emitted by the Adaptive bilingual renderer. */
 export type AdaptiveAssEventKind = "original" | "translation";
 
-/** A materialized ASS Dialogue event, before it is serialized. */
+/**
+ * One original or translated cue on its own timeline. These are not written
+ * as-is: they are merged into the bilingual Dialogue lines below.
+ */
 export interface AdaptiveAssEvent {
   kind: AdaptiveAssEventKind;
   /** Alias retained for callers that use `type` for event discrimination. */
   type: AdaptiveAssEventKind;
-  layer: number;
-  style: string;
-  name: string;
   startMs: number;
   endMs: number;
   text: string;
-  /** Per-event vertical margin; omitted to use the style's MarginV. */
-  marginV?: number;
   sourceCueId?: number;
   sourceCueIds?: number[];
   sourceStart?: number;
@@ -49,18 +48,14 @@ export interface AdaptiveAssRenderOptions {
   originalFont?: string;
   translationStyleName?: string;
   originalStyleName?: string;
-  translationLayer?: number;
-  originalLayer?: number;
-  translationMarginV?: number;
-  originalMarginV?: number;
+  marginV?: number;
   translationFontSize?: number;
+  /** Defaults to the same 0.6 ratio of the translation size as strict mode. */
   originalFontSize?: number;
   playResX?: number;
   playResY?: number;
   /** Source cues are preserved by default, including empty cues. */
   includeEmptySourceCues?: boolean;
-  translationEventName?: string;
-  originalEventName?: string;
 }
 
 /**
@@ -85,6 +80,20 @@ export interface RenderAdaptiveAssResult {
   translationEvents: AdaptiveAssEvent[];
   /** Original events followed by translation events. */
   events: AdaptiveAssEvent[];
+  /** The Dialogue lines actually written, one per stretch of unchanged text. */
+  dialogues: AdaptiveAssDialogue[];
+}
+
+/**
+ * A serialized bilingual line. The translation and the original it sits on
+ * share one event, so the player lays them out together and the gap between
+ * them is exactly one line break, whatever the font metrics or wrap width.
+ */
+export interface AdaptiveAssDialogue {
+  startMs: number;
+  endMs: number;
+  style: string;
+  text: string;
 }
 
 const ASS_STYLE_FORMAT = [
@@ -129,16 +138,9 @@ const ASS_EVENT_FORMAT = [
 const DEFAULT_ASS_FONT = "Arial";
 const DEFAULT_TRANSLATION_STYLE = "ST Translation";
 const DEFAULT_ORIGINAL_STYLE = "ST Original";
-const DEFAULT_TRANSLATION_LAYER = 1;
-const DEFAULT_ORIGINAL_LAYER = 0;
-const DEFAULT_TRANSLATION_MARGIN_V = 12;
-const DEFAULT_ORIGINAL_MARGIN_V = 12;
+const DEFAULT_MARGIN_V = 12;
 const STYLE_MARGIN_H = 20;
-const STACK_GAP = 2;
-const LINE_HEIGHT_SCALE = 1.2;
-const WIDE_CHARACTER = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/u;
 const DEFAULT_TRANSLATION_FONT_SIZE = 20;
-const DEFAULT_ORIGINAL_FONT_SIZE = 16;
 const DEFAULT_PLAY_RES_X = 384;
 const DEFAULT_PLAY_RES_Y = 288;
 
@@ -201,11 +203,6 @@ function nonNegativeInteger(value: unknown, fallback: number): number {
   return Number.isFinite(parsed) && parsed >= 0
     ? Math.min(9_999, Math.round(parsed))
     : fallback;
-}
-
-function layerValue(value: unknown, fallback: number): number {
-  const parsed = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(parsed) ? Math.max(0, Math.round(parsed)) : fallback;
 }
 
 function normalizeAssIdentifier(value: unknown, fallback: string): string {
@@ -387,75 +384,103 @@ function styleLine({
   return `Style: ${values.join(",")}`;
 }
 
-function dialogueLine(event: AdaptiveAssEvent): string {
+function dialogueLine(dialogue: AdaptiveAssDialogue): string {
   const fields = [
-    String(event.layer),
-    formatAssTimestamp(event.startMs),
-    formatAssTimestamp(event.endMs),
-    event.style,
-    event.name,
+    "0",
+    formatAssTimestamp(dialogue.startMs),
+    formatAssTimestamp(dialogue.endMs),
+    dialogue.style,
+    "",
     "0000",
     "0000",
-    String(event.marginV ?? 0).padStart(4, "0"),
+    "0000",
     "",
   ];
   // Text is intentionally the final field: commas are legal in ASS dialogue
   // text and must not be treated as field separators.
-  return `Dialogue: ${fields.join(",")},${event.text}`;
-}
-
-function estimateWrappedLineCount(
-  text: string,
-  fontSize: number,
-  availableWidth: number,
-): number {
-  const visible = text.replace(/\{[^}]*\}/g, "");
-  return visible.split("\\N").reduce((count, line) => {
-    let width = 0;
-    for (const char of line) {
-      width += WIDE_CHARACTER.test(char) ? fontSize : fontSize * 0.55;
-    }
-    return count + Math.max(1, Math.ceil(width / availableWidth));
-  }, 0);
+  return `Dialogue: ${fields.join(",")},${dialogue.text}`;
 }
 
 /**
- * Lift each translation above the original lines shown during it, so the
- * translation always sits directly over the smaller original at the bottom.
- * Source and target timings are independent, so the lift is computed from the
- * tallest original overlapping each translation event.
+ * Cut the timeline at every original and translation boundary and write one
+ * Dialogue per stretch, translation stacked over the original. Neighbouring
+ * stretches with the same text are merged back into a single line.
  */
-function stackTranslationsAboveOriginals(
-  translationEvents: AdaptiveAssEvent[],
+function buildBilingualDialogues(
   originalEvents: readonly AdaptiveAssEvent[],
-  {
-    originalFontSize,
-    originalMarginV,
-    playResX,
-  }: { originalFontSize: number; originalMarginV: number; playResX: number },
-): void {
-  const availableWidth = Math.max(1, playResX - STYLE_MARGIN_H * 2);
-  const lineHeight = Math.ceil(originalFontSize * LINE_HEIGHT_SCALE);
-  const originalHeights = originalEvents.map((event) =>
-    event.text.length === 0
-      ? 0
-      : estimateWrappedLineCount(event.text, originalFontSize, availableWidth) *
-        lineHeight,
-  );
-  for (const translation of translationEvents) {
-    let tallest = 0;
-    originalEvents.forEach((original, index) => {
-      if (
-        original.startMs < translation.endMs &&
-        translation.startMs < original.endMs
-      ) {
-        tallest = Math.max(tallest, originalHeights[index] ?? 0);
-      }
-    });
-    if (tallest > 0) {
-      translation.marginV = originalMarginV + tallest + STACK_GAP;
+  translationEvents: readonly AdaptiveAssEvent[],
+  { translationStyle, originalStyle }: { translationStyle: string; originalStyle: string },
+): AdaptiveAssDialogue[] {
+  const boundaries = [
+    ...new Set(
+      [...originalEvents, ...translationEvents].flatMap((event) => [
+        event.startMs,
+        event.endMs,
+      ]),
+    ),
+  ].sort((a, b) => a - b);
+  const textAt = (events: readonly AdaptiveAssEvent[], startMs: number, endMs: number) =>
+    events
+      .filter((event) => event.startMs < endMs && startMs < event.endMs && event.text)
+      .map((event) => event.text)
+      .join("\\N");
+
+  const stretches: Array<{
+    startMs: number;
+    endMs: number;
+    translation: string;
+    original: string;
+  }> = [];
+  for (let index = 0; index + 1 < boundaries.length; index += 1) {
+    const startMs = boundaries[index]!;
+    const endMs = boundaries[index + 1]!;
+    // A stretch inside one centisecond has no ASS representation; its
+    // neighbours round onto the same timestamp, so nothing is lost.
+    if (assCentiseconds(startMs) === assCentiseconds(endMs)) continue;
+    const translation = textAt(translationEvents, startMs, endMs);
+    const original = textAt(originalEvents, startMs, endMs);
+    if (translation || original) stretches.push({ startMs, endMs, translation, original });
+  }
+
+  // A translation that spans two originals would drop by the original's
+  // height during the pause between them. Hold the earlier original instead.
+  stretches.forEach((stretch, index) => {
+    const previous = stretches[index - 1];
+    const next = stretches[index + 1];
+    if (
+      !stretch.original &&
+      previous?.original &&
+      next?.original &&
+      previous.endMs === stretch.startMs &&
+      stretch.endMs === next.startMs &&
+      previous.translation === stretch.translation &&
+      next.translation === stretch.translation
+    ) {
+      stretch.original = previous.original;
+    }
+  });
+
+  const dialogues: AdaptiveAssDialogue[] = [];
+  for (const { startMs, endMs, translation, original } of stretches) {
+    const dialogue = translation
+      ? {
+          style: translationStyle,
+          text: original ? `${translation}\\N{\\r${originalStyle}}${original}` : translation,
+        }
+      : { style: originalStyle, text: original };
+    const previous = dialogues.at(-1);
+    if (
+      previous &&
+      previous.endMs === startMs &&
+      previous.style === dialogue.style &&
+      previous.text === dialogue.text
+    ) {
+      previous.endMs = endMs;
+    } else {
+      dialogues.push({ startMs, endMs, ...dialogue });
     }
   }
+  return dialogues;
 }
 
 function splitRendererOptions(
@@ -472,17 +497,12 @@ function splitRendererOptions(
     "originalFont",
     "translationStyleName",
     "originalStyleName",
-    "translationLayer",
-    "originalLayer",
-    "translationMarginV",
-    "originalMarginV",
+    "marginV",
     "translationFontSize",
     "originalFontSize",
     "playResX",
     "playResY",
     "includeEmptySourceCues",
-    "translationEventName",
-    "originalEventName",
   ]);
   const layoutOptions: Partial<AdaptiveLayoutOptions> = {};
   const assOptions: AdaptiveAssRenderOptions = {};
@@ -500,29 +520,25 @@ function splitRendererOptions(
 }
 
 function createAssDocument({
-  originalEvents,
-  translationEvents,
+  dialogues,
   translationStyle,
   originalStyle,
   translationFont,
   originalFont,
   translationFontSize,
   originalFontSize,
-  translationMarginV,
-  originalMarginV,
+  marginV,
   playResX,
   playResY,
 }: {
-  originalEvents: readonly AdaptiveAssEvent[];
-  translationEvents: readonly AdaptiveAssEvent[];
+  dialogues: readonly AdaptiveAssDialogue[];
   translationStyle: string;
   originalStyle: string;
   translationFont: string;
   originalFont: string;
   translationFontSize: number;
   originalFontSize: number;
-  translationMarginV: number;
-  originalMarginV: number;
+  marginV: number;
   playResX: number;
   playResY: number;
 }): string {
@@ -544,20 +560,19 @@ function createAssDocument({
       font: originalFont,
       fontSize: originalFontSize,
       alignment: 2,
-      marginV: originalMarginV,
+      marginV,
     }),
     styleLine({
       name: translationStyle,
       font: translationFont,
       fontSize: translationFontSize,
       alignment: 2,
-      marginV: translationMarginV,
+      marginV,
     }),
     "",
     "[Events]",
     `Format: ${ASS_EVENT_FORMAT.join(", ")}`,
-    ...originalEvents.map(dialogueLine),
-    ...translationEvents.map(dialogueLine),
+    ...dialogues.map(dialogueLine),
     "",
   ];
   return lines.join("\n");
@@ -566,10 +581,10 @@ function createAssDocument({
 /**
  * Render Adaptive source/target cues as a complete bilingual ASS document.
  *
- * Source events and translated events intentionally use separate streams:
- * source cues retain their own timing and the target cues use the timings
- * materialized by `layoutAdaptiveBlock`.  This is therefore safe for 2→1,
- * 1→2, and other many-to-many blocks; no index-based pairing is performed.
+ * Source cues keep their own timing and target cues use the timings
+ * materialized by `layoutAdaptiveBlock`; the two timelines are only joined
+ * when written out, so 2→1, 1→2, and other many-to-many blocks need no
+ * index-based pairing.
  */
 export function renderAdaptiveAss(
   source: ParsedSubtitle,
@@ -596,24 +611,6 @@ export function renderAdaptiveAss(
   if (translationStyle === originalStyle) {
     translationStyle = `${DEFAULT_TRANSLATION_STYLE} 2`;
   }
-  const originalName = normalizeAssIdentifier(
-    assOptions.originalEventName,
-    "Original",
-  );
-  const translationName = normalizeAssIdentifier(
-    assOptions.translationEventName,
-    "Translation",
-  );
-  const originalLayer = layerValue(
-    assOptions.originalLayer,
-    DEFAULT_ORIGINAL_LAYER,
-  );
-  let translationLayer = layerValue(
-    assOptions.translationLayer,
-    DEFAULT_TRANSLATION_LAYER,
-  );
-  if (translationLayer === originalLayer) translationLayer = originalLayer + 1;
-
   const fonts = assOptions.assFonts ?? assOptions.fonts ?? {};
   const translationFont = normalizeFont(
     assOptions.translationFont ?? fonts.translationFont,
@@ -627,16 +624,9 @@ export function renderAdaptiveAss(
   );
   const originalFontSize = positiveInteger(
     assOptions.originalFontSize,
-    DEFAULT_ORIGINAL_FONT_SIZE,
+    getSmallerAssFontSize(translationFontSize),
   );
-  const translationMarginV = nonNegativeInteger(
-    assOptions.translationMarginV,
-    DEFAULT_TRANSLATION_MARGIN_V,
-  );
-  const originalMarginV = nonNegativeInteger(
-    assOptions.originalMarginV,
-    DEFAULT_ORIGINAL_MARGIN_V,
-  );
+  const marginV = nonNegativeInteger(assOptions.marginV, DEFAULT_MARGIN_V);
   const playResX = positiveInteger(assOptions.playResX, DEFAULT_PLAY_RES_X);
   const playResY = positiveInteger(assOptions.playResY, DEFAULT_PLAY_RES_Y);
   const includeEmptySourceCues = assOptions.includeEmptySourceCues ?? true;
@@ -670,9 +660,6 @@ export function renderAdaptiveAss(
     originalEvents.push({
       kind: "original",
       type: "original",
-      layer: originalLayer,
-      style: originalStyle,
-      name: originalName,
       startMs,
       endMs,
       text,
@@ -726,9 +713,6 @@ export function renderAdaptiveAss(
     translationEvents.push({
       kind: "translation",
       type: "translation",
-      layer: translationLayer,
-      style: translationStyle,
-      name: translationName,
       startMs: cue.startMs,
       endMs,
       text,
@@ -741,23 +725,19 @@ export function renderAdaptiveAss(
     });
   }
 
-  stackTranslationsAboveOriginals(translationEvents, originalEvents, {
-    originalFontSize,
-    originalMarginV,
-    playResX,
+  const dialogues = buildBilingualDialogues(originalEvents, translationEvents, {
+    translationStyle,
+    originalStyle,
   });
-
   const content = createAssDocument({
-    originalEvents,
-    translationEvents,
+    dialogues,
     translationStyle,
     originalStyle,
     translationFont,
     originalFont,
     translationFontSize,
     originalFontSize,
-    translationMarginV,
-    originalMarginV,
+    marginV,
     playResX,
     playResY,
   });
@@ -769,6 +749,7 @@ export function renderAdaptiveAss(
     originalEvents,
     translationEvents,
     events: [...originalEvents, ...translationEvents],
+    dialogues,
   };
 }
 

@@ -97,56 +97,45 @@ test("emits independent original and adaptive translation Dialogue streams", () 
   );
   assert.deepEqual(result.translationEvents[0]?.sourceCueIds, [0, 1]);
 
-  const events = dialogueEvents(result.content);
-  assert.equal(events.length, 5);
   assert.deepEqual(
-    events.slice(0, 3).map((event) => [event.Style, event.Layer, event.Name]),
+    dialogueEvents(result.content).map((event) => [
+      event.Start,
+      event.End,
+      event.Style,
+      event.Text,
+    ]),
     [
-      ["ST Original", "0", "Original"],
-      ["ST Original", "0", "Original"],
-      ["ST Original", "0", "Original"],
+      // The 40 ms pause keeps the first original, so the translation never drops.
+      ["0:00:01.00", "0:00:01.94", "ST Translation", "我不知道他是你哥哥。\\N{\\rST Original}I didn't know"],
+      ["0:00:01.94", "0:00:03.20", "ST Translation", "我不知道他是你哥哥。\\N{\\rST Original}he was your brother."],
+      ["0:00:04.00", "0:00:05.00", "ST Translation", "真的嗎？\\N{\\rST Original}Really?"],
     ],
   );
-  assert.deepEqual(
-    events.slice(3).map((event) => [event.Style, event.Layer, event.Name]),
-    [
-      ["ST Translation", "1", "Translation"],
-      ["ST Translation", "1", "Translation"],
-    ],
-  );
-  assert.match(result.content, /Style: ST Original,Arial,16,/);
-  assert.match(result.content, /Style: ST Translation,Noto Sans TC,20,/);
-  assert.match(result.content, /Style: ST Original,Arial,16,[^\n]*,2,20,20,12,1/);
+  // The original defaults to the same 0.6 ratio of the translation as strict mode.
+  assert.match(result.content, /Style: ST Original,Arial,12,[^\n]*,2,20,20,12,1/);
   assert.match(result.content, /Style: ST Translation,Noto Sans TC,20,[^\n]*,2,20,20,12,1/);
 });
 
-test("stacks each translation directly above the originals shown with it", () => {
+test("writes translation and original in one event so nothing estimates the gap", () => {
   const result = renderAdaptiveAss(
     [
-      sourceCue("One line", 1_000, 2_000),
-      sourceCue("First line\nsecond line", 2_000, 3_000),
-      sourceCue("Alone", 5_000, 6_000),
+      sourceCue("A very long original sentence that will certainly wrap on screen", 1_000, 2_000),
+      sourceCue("Overlapping", 1_500, 2_500),
+      sourceCue("Untranslated tail", 3_000, 4_000),
     ],
-    [
-      scene(0, 2, [
-        translationBlock("both", 0, 1, [0, 1], ["翻譯"]),
-        translationBlock("alone", 2, 2, [2], ["單獨"]),
-      ]),
-    ],
+    [scene(0, 1, [translationBlock("both", 0, 1, [0, 1], ["翻譯"])])],
   );
 
-  const translations = dialogueEvents(result.content).filter(
-    (event) => event.Style === "ST Translation",
-  );
-  // Tallest overlapping original is two 16px lines (20px each) over a 12px margin.
+  const events = dialogueEvents(result.content);
+  assert.ok(events.every((event) => event.MarginV === "0000" && event.Layer === "0"));
   assert.deepEqual(
-    translations.map((event) => event.MarginV),
-    ["0054", "0034"],
-  );
-  assert.ok(
-    dialogueEvents(result.content)
-      .filter((event) => event.Style === "ST Original")
-      .every((event) => event.MarginV === "0000"),
+    events.map((event) => [event.Start, event.End, event.Style, event.Text]),
+    [
+      ["0:00:01.00", "0:00:01.50", "ST Translation", "翻譯\\N{\\rST Original}A very long original sentence that will certainly wrap on screen"],
+      ["0:00:01.50", "0:00:02.00", "ST Translation", "翻譯\\N{\\rST Original}A very long original sentence that will certainly wrap on screen\\NOverlapping"],
+      ["0:00:02.00", "0:00:02.50", "ST Translation", "翻譯\\N{\\rST Original}Overlapping"],
+      ["0:00:03.00", "0:00:04.00", "ST Original", "Untranslated tail"],
+    ],
   );
 });
 
@@ -230,11 +219,8 @@ test("stretches sub-centisecond cues instead of failing the render", () => {
   const events = dialogueEvents(result.content);
   assert.deepEqual(
     events.filter((event) => event.Text.includes("That") || event.Text.includes("那個")).map(
-      (event) => [event.Start, event.End],
+      (event) => [event.Start, event.End, event.Text],
     ),
-    [
-      ["0:08:23.02", "0:08:23.03"],
-      ["0:08:23.02", "0:08:23.03"],
-    ],
+    [["0:08:23.02", "0:08:23.03", "那個。\\N{\\rST Original}That."]],
   );
 });

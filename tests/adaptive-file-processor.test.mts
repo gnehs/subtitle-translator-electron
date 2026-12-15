@@ -147,10 +147,11 @@ test("adaptive file processor writes many-to-many SRT and reuses complete v3 wit
     const assOutput = fs.readFileSync(assOutputPath, "utf8");
     assert.match(assOutput, /Style: ST Original/);
     assert.match(assOutput, /Style: ST Translation/);
-    assert.equal((assOutput.match(/Dialogue: 0,/g) ?? []).length, 3);
-    assert.equal((assOutput.match(/Dialogue: 1,/g) ?? []).length, 3);
-    assert.match(assOutput, /Dialogue: 0,0:00:01\.00,0:00:01\.90,ST Original/);
-    assert.match(assOutput, /Dialogue: 1,0:00:01\.00,0:00:03\.20,ST Translation/);
+    assert.equal(assOutput.includes("Dialogue: 1,"), false);
+    assert.match(
+      assOutput,
+      /Dialogue: 0,0:00:01\.00,0:00:01\.94,ST Translation,[^\n]*,我不知道他是你哥哥。\\N\{\\rST Original\}I didn't know\n/
+    );
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
