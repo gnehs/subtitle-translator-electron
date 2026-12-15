@@ -31,7 +31,6 @@ export interface AdaptiveSceneRequest {
   brief?: unknown;
   prompt?: string;
   additional?: string;
-  temperature?: number;
   model?: string;
   requestAttempt?: number;
   abortSignal?: AbortSignal;
@@ -76,7 +75,6 @@ export interface AiSdkAdaptiveModelClientOptions {
   adaptivePrompt?: string;
   strictPrompt?: string;
   additional?: string;
-  temperature?: number;
   requestRateLimiter?: RequestRateLimiter;
   /** Optional clock for deterministic duration tests. */
   now?: () => number;
@@ -300,7 +298,6 @@ export function createAiSdkAdaptiveModelClient(
   const now = options.now ?? Date.now;
   const modelName = options.model;
   const targetLanguage = options.targetLanguage ?? "";
-  const temperature = options.temperature ?? 0.3;
 
   const runGuardedStream = async <Result extends StreamOutcome>(
     stage: TranslationUsageStage,
@@ -402,7 +399,6 @@ export function createAiSdkAdaptiveModelClient(
       (settings) =>
         streamText({
           model: resolveModel(request.model ?? modelName),
-          temperature: request.temperature ?? temperature,
           system: renderAdaptivePromptTemplate(ADAPTIVE_SYSTEM_CONTRACT, {
             lang: language,
             additional: request.additional ?? options.additional ?? "",
@@ -462,7 +458,6 @@ export function createAiSdkAdaptiveModelClient(
       (settings) =>
         streamText({
           model: resolveModel(request.model ?? modelName),
-          temperature: request.temperature ?? temperature,
           system: renderAdaptivePromptTemplate(STRICT_FALLBACK_SYSTEM_CONTRACT, {
             lang: language,
             additional,

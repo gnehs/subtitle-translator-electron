@@ -55,7 +55,6 @@ const BRIEF_GENERATION_ERROR_CODE = "ERR_ADAPTIVE_BRIEF_GENERATION_FAILED";
  */
 export interface BriefGenerateRequest {
   model: unknown;
-  temperature: number;
   output: ReturnType<typeof Output.json>;
   system: string;
   prompt: string;
@@ -102,7 +101,6 @@ export interface TranslationBriefClientOptions {
   model?: string;
   targetLanguage?: string;
   lang?: string;
-  temperature?: number;
   additional?: string;
   requestRateLimiter?: RequestRateLimiter;
   abortSignal?: AbortSignal;
@@ -350,7 +348,6 @@ function createDefaultGenerator(options: TranslationBriefClientOptions): BriefGe
     try {
       const result = await aiGenerateText({
         model: ai(options.model ?? ""),
-        temperature: request.temperature,
         output: request.output,
         system: request.system,
         prompt: request.prompt,
@@ -401,7 +398,6 @@ export async function generateTranslationBrief(
 
   const model = options.model ?? "";
   const targetLanguage = options.targetLanguage ?? options.lang ?? "";
-  const temperature = options.temperature ?? 0.3;
   const now = options.now ?? Date.now;
   const requestAttempt = options.requestAttempt ?? 1;
   const startedAt = now();
@@ -415,7 +411,6 @@ export async function generateTranslationBrief(
       // A fake generator can ignore this model object. Production gets the
       // OpenAI-compatible model from createDefaultGenerator above.
       model: options.model ?? model,
-      temperature,
       output: Output.json(),
       system: TRANSLATION_BRIEF_SYSTEM_PROMPT.replaceAll(
         "{{lang}}",

@@ -51,7 +51,6 @@ export interface AdaptiveTranslatorOptions {
   brief?: unknown;
   prompt?: string;
   additional?: string;
-  temperature?: number;
   abortSignal?: AbortSignal;
   maxSteps?: number;
   layoutOptions?: Partial<AdaptiveLayoutOptions>;
@@ -145,7 +144,6 @@ export async function translateAdaptiveScene(
     brief: options.brief,
     prompt: options.prompt,
     additional: options.additional,
-    temperature: options.temperature,
     abortSignal: options.abortSignal,
   };
   const fileIndex =

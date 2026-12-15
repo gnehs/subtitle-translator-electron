@@ -5,7 +5,6 @@ import {
   useAPIHost,
   useAPIKeys,
   useAPIProvider,
-  useTemperature,
 } from "@/hooks/useOpenAI";
 import useDelay from "@/hooks/useDelay";
 import useRPM from "@/hooks/useRPM";
@@ -164,7 +163,6 @@ export default function Settings() {
   const [provider, setProvider] = useAPIProvider();
   const [keys, setKeys] = useAPIKeys();
   const [host, setHost] = useAPIHost();
-  const [temperature, setTemperature] = useTemperature();
   const [delay, setDelay] = useDelay();
   const [requestsPerMinute, setRequestsPerMinute] = useRPM();
   const [concurrency, setConcurrency] = useTranslationConcurrency();
@@ -542,36 +540,6 @@ export default function Settings() {
                       {mode === "adaptive"
                         ? t("settings.mode.adaptiveDescription")
                         : t("settings.mode.strictDescription")}
-                    </FieldDescription>
-                  </Field>
-                  <Field>
-                    <FieldLabel>{t("temperature.title")}</FieldLabel>
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="range"
-                        min="0"
-                        max="2"
-                        step="0.01"
-                        value={temperature}
-                        onChange={(event) =>
-                          setTemperature(Number(event.target.value))
-                        }
-                        className="w-full accent-primary"
-                      />
-                      <Input
-                        type="number"
-                        min="0"
-                        max="2"
-                        step="0.01"
-                        value={temperature}
-                        onChange={(event) =>
-                          setTemperature(Number(event.target.value))
-                        }
-                        className="w-20"
-                      />
-                    </div>
-                    <FieldDescription>
-                      {t("temperature.description")}
                     </FieldDescription>
                   </Field>
                   <Field>

@@ -78,7 +78,6 @@ test("brief generation samples subtitles, validates locally, and records usage",
   const request = seen[0];
   assert.ok(request);
   assert.equal(request.maxRetries, 0);
-  assert.equal(request.temperature, 0.3);
   assert.ok(request.output);
   assert.ok(request.abortSignal === undefined);
   assert.match(request.prompt, /繁體中文/);

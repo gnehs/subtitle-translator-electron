@@ -167,7 +167,6 @@ const translationParamsSchema = z.object({
     .default("strict"),
   lang: z.string(),
   additional: z.string(),
-  temperature: z.number().finite().min(0).max(2),
   outputFormat: z.enum(subtitleOutputFormats),
   assFonts: z
     .object({
@@ -1013,7 +1012,6 @@ ipcMain.handle("batch-translate", async (event, request: unknown) => {
     prompt: params.prompt,
     lang: params.lang,
     additional: params.additional,
-    temperature: params.temperature,
     contextSize: params.contextSize ?? DEFAULT_CONTEXT_SIZE,
   });
   const requestRateLimiter = new RequestRateLimiter({

@@ -62,7 +62,6 @@ test("identifies whether the translation configuration matches", () => {
     prompt: "Translate to {{lang}}",
     lang: "Traditional Chinese",
     additional: "Keep names consistent",
-    temperature: 0.3,
     contextSize: 5,
   };
   const configFingerprint = createTranslationConfigFingerprint(config);

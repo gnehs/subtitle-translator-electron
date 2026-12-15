@@ -27,7 +27,6 @@ const semanticFingerprint = createAdaptiveSemanticFingerprint({
   targetLanguage: "繁體中文",
   adaptivePrompt: "Translate {{lang}}",
   additionalInstructions: "Keep names consistent",
-  temperature: 0.3,
   contextSize: 5,
   scenePolicyVersion: 1,
   maxTake: 4,
@@ -197,7 +196,6 @@ test("fingerprints ignore operational secrets but track semantic and layout sett
     targetLanguage: "繁體中文",
     adaptivePrompt: "Translate {{lang}}",
     additionalInstructions: "Keep names consistent",
-    temperature: 0.3,
     contextSize: 5,
   });
   assert.equal(
@@ -208,7 +206,6 @@ test("fingerprints ignore operational secrets but track semantic and layout sett
       targetLanguage: "繁體中文",
       adaptivePrompt: "Translate {{lang}}",
       additionalInstructions: "Keep names consistent",
-      temperature: 0.3,
       contextSize: 5,
       apiKey: "another-key",
       concurrency: 1,
@@ -225,7 +222,6 @@ test("fingerprints ignore operational secrets but track semantic and layout sett
       targetLanguage: "日本語",
       adaptivePrompt: "Translate {{lang}}",
       additionalInstructions: "Keep names consistent",
-      temperature: 0.3,
       contextSize: 5,
     })
   );

@@ -264,7 +264,6 @@ export async function processStrictTranslationFile(
             apiHost: params.apiHost || "https://api.openai.com/v1",
             model: params.model || "",
             lang: params.lang || "",
-            temperature: 0.3,
             requestRateLimiter,
             abortSignal,
             requestAttemptOffset: analysisRequestAttemptOffset,
@@ -361,8 +360,6 @@ export async function processStrictTranslationFile(
             prompt: params.prompt || "",
             lang: params.lang || "",
             additional: combinedAdditional || "",
-            temperature:
-              typeof params.temperature === "number" ? params.temperature : 1,
             requestRateLimiter,
             abortSignal,
             requestAttemptOffset,

@@ -501,7 +501,6 @@ async function translateSubtitleChunk(
     prompt,
     lang,
     additional,
-    temperature,
     requestRateLimiter,
     abortSignal,
     onUsage,
@@ -514,7 +513,6 @@ async function translateSubtitleChunk(
     prompt: string;
     lang: string;
     additional: string;
-    temperature: number;
     requestRateLimiter?: RequestRateLimiter;
     abortSignal?: AbortSignal;
     onUsage?: UsageCallback;
@@ -561,7 +559,6 @@ async function translateSubtitleChunk(
     try {
       const result = streamText({
         model: ai(model),
-        temperature,
         system: systemPrompt,
         output: translationOutput,
         prompt: requestPrompt,
@@ -850,7 +847,6 @@ async function analyzeSubtitlesForContext(
     apiHost,
     model,
     lang,
-    temperature = 0.3,
     requestRateLimiter,
     abortSignal,
     onUsage,
@@ -861,7 +857,6 @@ async function analyzeSubtitlesForContext(
     apiHost: string;
     model: string;
     lang: string;
-    temperature?: number;
     requestRateLimiter?: RequestRateLimiter;
     abortSignal?: AbortSignal;
     onUsage?: UsageCallback;
@@ -885,7 +880,6 @@ async function analyzeSubtitlesForContext(
   try {
     const result = await generateText({
       model: ai(model),
-      temperature,
       output: Output.json(),
       system: `# System Prompt
 

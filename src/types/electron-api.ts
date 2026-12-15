@@ -114,7 +114,6 @@ export interface TranslationParams {
   mode: TranslationMode;
   lang: string;
   additional: string;
-  temperature: number;
   outputFormat: SubtitleOutputFormat;
   assFonts: {
     translationFont: string;

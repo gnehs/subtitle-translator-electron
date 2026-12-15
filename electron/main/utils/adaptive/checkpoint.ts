@@ -47,7 +47,6 @@ export interface AdaptiveSemanticFingerprintInput {
   prompt?: string;
   additionalInstructions?: string;
   additional?: string;
-  temperature?: number;
   contextSize?: number;
   scenePolicyVersion?: number | string;
   maxTake?: number;
@@ -552,7 +551,6 @@ export function createAdaptiveSemanticFingerprint(
     adaptivePrompt: pickValue(input, "adaptivePrompt", "prompt") ?? "",
     additionalInstructions:
       pickValue(input, "additionalInstructions", "additional") ?? "",
-    temperature: pickValue(input, "temperature") ?? 1,
     contextSize: pickValue(input, "contextSize") ?? 0,
     scenePolicyVersion: pickValue(input, "scenePolicyVersion") ?? 1,
     maxTake: pickValue(input, "maxTake") ?? 4,

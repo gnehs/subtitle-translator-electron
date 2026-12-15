@@ -14,7 +14,6 @@ export interface TranslationConfigIdentityInput {
   prompt: string;
   lang: string;
   additional: string;
-  temperature: number;
   contextSize: number;
 }
 
@@ -46,7 +45,6 @@ export function createTranslationConfigFingerprint(
     config.prompt,
     config.lang,
     config.additional,
-    config.temperature,
     config.contextSize,
   ];
 

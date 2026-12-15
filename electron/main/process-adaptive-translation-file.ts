@@ -413,7 +413,6 @@ export async function processAdaptiveTranslationFile(
     targetLanguage: params.lang,
     adaptivePrompt: prompts.adaptivePrompt,
     additional: params.additional,
-    temperature: params.temperature,
     contextSize: params.contextSize ?? 5,
     scenePolicyVersion: 1,
     maxTake: 4,
@@ -584,7 +583,6 @@ export async function processAdaptiveTranslationFile(
               sessionId,
               model: params.model,
               targetLanguage: params.lang,
-              temperature: 0.3,
               additional: params.additional,
               requestRateLimiter: input.requestRateLimiter,
               abortSignal,
@@ -624,7 +622,6 @@ export async function processAdaptiveTranslationFile(
     adaptivePrompt: prompts.adaptivePrompt,
     strictPrompt: prompts.strictPrompt,
     additional: params.additional,
-    temperature: params.temperature,
     requestRateLimiter: input.requestRateLimiter,
   });
   const client = createRetryingClient(baseClient, input, (sceneId) => {
@@ -669,7 +666,6 @@ export async function processAdaptiveTranslationFile(
           ),
           prompt: prompts.adaptivePrompt,
           additional: params.additional,
-          temperature: params.temperature,
           abortSignal: sceneAbortSignal,
           layoutOptions,
           fileIndex,

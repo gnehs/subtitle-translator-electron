@@ -13,7 +13,7 @@ import useTranslationSuccessCount, {
   TRANSLATION_SUCCESS_THRESHOLD,
 } from "@/hooks/useTranslationSuccessCount";
 import { useTranslation } from "@/i18n";
-import { useAPIHost, useAPIKeys, useTemperature } from "@/hooks/useOpenAI";
+import { useAPIHost, useAPIKeys } from "@/hooks/useOpenAI";
 import { getFilePath } from "@/utils/filePath";
 import BuyMeACoffee from "@/components/BuyMeACoffee";
 import type {
@@ -287,7 +287,6 @@ export default function TranslatorPanel({ addTaskRequest }: TranslatorPanelProps
   const [delay] = useDelay();
   const [keys] = useAPIKeys();
   const [apiHost] = useAPIHost();
-  const [temperature] = useTemperature();
   const apiKey = keys.find((key) => key.trim().length > 0)?.trim() || "";
   const normalizedApiHost = apiHost.trim();
   const [requestsPerMinute] = useRPM();
@@ -861,7 +860,6 @@ export default function TranslatorPanel({ addTaskRequest }: TranslatorPanelProps
           mode: batchMode,
           lang,
           additional,
-          temperature,
           outputFormat: batchOutputFormat,
           assFonts: {
             translationFont: assTranslationFont,
