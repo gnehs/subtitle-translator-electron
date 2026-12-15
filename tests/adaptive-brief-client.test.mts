@@ -195,3 +195,72 @@ test("factory client supports fake generation and abort signal overrides", async
   assert.equal(result.brief.characters[0]?.sourceName, "John");
   assert.equal(seen[0]?.abortSignal, controller.signal);
 });
+
+test("loosely shaped model output is coerced into a valid brief", async () => {
+  const result = await generateTranslationBrief(["A subtitle"], {
+    generate: async () => ({
+      text:
+        "Here is the brief:\n```json\n" +
+        JSON.stringify({
+          summary: " A heist goes wrong. ",
+          style: { tone: "Tense", notes: Array.from({ length: 12 }, (_, i) => `note ${i}`) },
+          characters: [
+            { sourceName: "Mira", preferredTranslation: "米拉", extra: true },
+            { sourceName: "", preferredTranslation: "無名" },
+          ],
+          glossary: [{ source: "data core", preferredTranslation: "資料核心", notes: "" }],
+          confidence: 0.9,
+        }) +
+        "\n```",
+      finishReason: "stop",
+    }),
+  });
+  assert.deepEqual(result.brief, {
+    summary: "A heist goes wrong.",
+    style: {
+      tone: "Tense",
+      register: "",
+      notes: Array.from({ length: 8 }, (_, i) => `note ${i}`),
+    },
+    characters: [
+      { sourceName: "Mira", preferredTranslation: "米拉", aliases: [], notes: null },
+    ],
+    glossary: [
+      { source: "data core", preferredTranslation: "資料核心", aliases: [], notes: null },
+    ],
+  });
+});
+
+test("failures carry a content-free reason for logging", async () => {
+  const secret = "private raw provider response";
+  const reasons: unknown[] = [];
+  const capture = (error: unknown) => {
+    reasons.push((error as { reason?: unknown }).reason);
+    return error instanceof Error && error.message === BRIEF_GENERATION_ERROR_CODE;
+  };
+  await assert.rejects(
+    generateTranslationBrief(["A subtitle"], {
+      generate: async () => ({ text: secret, finishReason: "stop" }),
+    }),
+    capture
+  );
+  await assert.rejects(
+    generateTranslationBrief(["A subtitle"], {
+      generate: async () => ({ output: { summary: secret }, finishReason: "stop" }),
+    }),
+    capture
+  );
+  await assert.rejects(
+    generateTranslationBrief(["A subtitle"], {
+      generate: async () => {
+        throw Object.assign(new Error(secret), { name: "AI_APICallError", statusCode: 400 });
+      },
+    }),
+    capture
+  );
+  assert.deepEqual(reasons, [
+    "invalid-json",
+    "schema-mismatch:style",
+    "provider-error:AI_APICallError:400",
+  ]);
+});

@@ -598,7 +598,11 @@ export async function processAdaptiveTranslationFile(
         }
       } catch (error) {
         throwIfAborted(abortSignal);
-        console.warn("Adaptive brief generation failed; continuing without it.");
+        const reason = (error as { reason?: unknown } | null)?.reason;
+        console.warn(
+          "Adaptive brief generation failed; continuing without it.",
+          typeof reason === "string" ? `(${reason})` : ""
+        );
         // Leave the brief absent so a resumed run can retry a transient
         // analysis failure instead of permanently caching an empty result.
         delete checkpoint.brief;

@@ -61,6 +61,77 @@ export const translationBriefSchema = z.strictObject({
   glossary: z.array(translationBriefGlossaryEntrySchema).max(30),
 });
 
+/**
+ * Models routinely miss the exact limits of the brief contract (an omitted
+ * nullable note, a ninth style note, a stray field). A brief is advisory, so
+ * raw model output is coerced into the strict shape instead of rejecting the
+ * whole analysis; only a missing summary or style is treated as a failure.
+ */
+const cappedString = (max: number) =>
+  z.string().transform((value) => value.trim().slice(0, max));
+
+const cappedNote = (max: number) =>
+  z
+    .string()
+    .nullish()
+    .transform((value) => value?.trim().slice(0, max) || null);
+
+const cappedStringList = (maxItems: number, maxLength: number) =>
+  z
+    .array(z.unknown())
+    .nullish()
+    .transform((items) =>
+      (items ?? [])
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim().slice(0, maxLength))
+        .filter(Boolean)
+        .slice(0, maxItems)
+    );
+
+function keepValidEntries<Entry>(entry: z.ZodType<Entry>, maxItems: number) {
+  return z
+    .array(z.unknown())
+    .nullish()
+    .transform((items) =>
+      (items ?? [])
+        .flatMap((item) => {
+          const parsed = entry.safeParse(item);
+          return parsed.success ? [parsed.data] : [];
+        })
+        .slice(0, maxItems)
+    );
+}
+
+const requiredName = (max: number) =>
+  z.string().transform((value) => value.trim().slice(0, max)).pipe(z.string().min(1));
+
+export const modelTranslationBriefSchema = z.object({
+  summary: cappedString(1200),
+  style: z.object({
+    tone: cappedString(200).default(""),
+    register: cappedString(200).default(""),
+    notes: cappedStringList(8, 200),
+  }),
+  characters: keepValidEntries(
+    z.object({
+      sourceName: requiredName(100),
+      preferredTranslation: requiredName(100),
+      aliases: cappedStringList(8, 100),
+      notes: cappedNote(300),
+    }),
+    20
+  ),
+  glossary: keepValidEntries(
+    z.object({
+      source: requiredName(150),
+      preferredTranslation: requiredName(150),
+      aliases: cappedStringList(8, 150),
+      notes: cappedNote(300),
+    }),
+    30
+  ),
+});
+
 // Descriptive aliases keep adapters readable while retaining one canonical
 // schema instance for the structured model contract.
 export const adaptiveDraftSchema = adaptiveSceneDraftSchema;
@@ -85,6 +156,11 @@ export function safeParseAdaptiveSceneDraft(value: unknown) {
 
 export function safeParseTranslationBrief(value: unknown) {
   return translationBriefSchema.safeParse(value);
+}
+
+export function safeParseModelTranslationBrief(value: unknown) {
+  const coerced = modelTranslationBriefSchema.safeParse(value);
+  return coerced.success ? translationBriefSchema.safeParse(coerced.data) : coerced;
 }
 
 /**

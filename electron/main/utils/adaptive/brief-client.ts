@@ -1,12 +1,14 @@
-import { generateText as aiGenerateText, Output } from "ai";
+import {
+  generateText as aiGenerateText,
+  NoObjectGeneratedError,
+  Output,
+} from "ai";
 import { createChatProvider } from "../ai-provider.ts";
 import type { RequestRateLimiter } from "../request-rate-limiter.ts";
 import {
   createEmptyTranslationBrief,
 } from "./brief.ts";
-import {
-  safeParseTranslationBrief,
-} from "./schema.ts";
+import { safeParseModelTranslationBrief } from "./schema.ts";
 import type { StageUsage, TranslationBrief } from "./types.ts";
 import { sampleSubtitlesForAnalysis, type AnalysisSampleOptions } from "../subtitle-sampling.ts";
 
@@ -270,17 +272,48 @@ function stripCodeFence(value: string): string {
 
 function parseTextOutput(value: unknown): unknown {
   if (typeof value !== "string") return value;
+  const text = stripCodeFence(value);
   try {
-    return JSON.parse(stripCodeFence(value)) as unknown;
+    return JSON.parse(text) as unknown;
   } catch {
-    return undefined;
+    // Some models wrap the object in prose despite JSON mode.
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start < 0 || end <= start) return undefined;
+    try {
+      return JSON.parse(text.slice(start, end + 1)) as unknown;
+    } catch {
+      return undefined;
+    }
   }
 }
 
-function asSafeBriefError(): Error {
+export interface BriefGenerationError extends Error {
+  /** A content-free description of why generation failed, safe to log. */
+  reason: string;
+}
+
+function asSafeBriefError(reason: string): BriefGenerationError {
   // Do not attach the provider error as `cause`: some AI SDK errors contain
-  // generated text or request bodies. Callers only need a stable fallback code.
-  return new Error(BRIEF_GENERATION_ERROR_CODE);
+  // generated text or request bodies. `reason` only carries error names,
+  // status codes, finish reasons, and schema paths.
+  return Object.assign(new Error(BRIEF_GENERATION_ERROR_CODE), { reason });
+}
+
+function isBriefGenerationError(error: unknown): error is BriefGenerationError {
+  return (
+    error instanceof Error &&
+    error.message === BRIEF_GENERATION_ERROR_CODE &&
+    typeof (error as Partial<BriefGenerationError>).reason === "string"
+  );
+}
+
+function describeProviderError(error: unknown): string {
+  if (!(error instanceof Error)) return "provider-error";
+  const statusCode = (error as { statusCode?: unknown }).statusCode;
+  return typeof statusCode === "number"
+    ? `provider-error:${error.name}:${statusCode}`
+    : `provider-error:${error.name}`;
 }
 
 function getGeneratedOutput(result: BriefGenerateResult): unknown {
@@ -314,20 +347,31 @@ function buildPrompt(
 function createDefaultGenerator(options: TranslationBriefClientOptions): BriefGenerateFunction {
   const ai = createAi(options);
   return async (request) => {
-    const result = await aiGenerateText({
-      model: ai(options.model ?? ""),
-      temperature: request.temperature,
-      output: request.output,
-      system: request.system,
-      prompt: request.prompt,
-      maxRetries: 0,
-      ...(request.abortSignal ? { abortSignal: request.abortSignal } : {}),
-    });
-    return {
-      output: result.output,
-      usage: result.usage,
-      finishReason: result.finishReason,
-    };
+    try {
+      const result = await aiGenerateText({
+        model: ai(options.model ?? ""),
+        temperature: request.temperature,
+        output: request.output,
+        system: request.system,
+        prompt: request.prompt,
+        maxRetries: 0,
+        ...(request.abortSignal ? { abortSignal: request.abortSignal } : {}),
+      });
+      return {
+        output: result.output,
+        usage: result.usage,
+        finishReason: result.finishReason,
+      };
+    } catch (error) {
+      // The SDK rejects text that is not bare JSON (code fences, a leading
+      // sentence); recover the text and parse it leniently instead.
+      if (!NoObjectGeneratedError.isInstance(error)) throw error;
+      return {
+        text: error.text,
+        usage: error.usage,
+        finishReason: error.finishReason,
+      };
+    }
   };
 }
 
@@ -388,11 +432,18 @@ export async function generateTranslationBrief(
     resultUsage = result.usage;
     finishReason = getFinishReason(result.finishReason);
     if (finishReason !== undefined && finishReason !== "stop") {
-      throw asSafeBriefError();
+      throw asSafeBriefError(`incomplete-output:${finishReason}`);
     }
 
-    const parsed = safeParseTranslationBrief(getGeneratedOutput(result));
-    if (!parsed.success) throw asSafeBriefError();
+    const output = getGeneratedOutput(result);
+    if (output === undefined) throw asSafeBriefError("invalid-json");
+    const parsed = safeParseModelTranslationBrief(output);
+    if (!parsed.success) {
+      const paths = [
+        ...new Set(parsed.error.issues.map((issue) => issue.path.join(".") || "(root)")),
+      ];
+      throw asSafeBriefError(`schema-mismatch:${paths.slice(0, 5).join(",")}`);
+    }
     stageUsage = usageRecord({
       model,
       requestAttempt,
@@ -411,7 +462,8 @@ export async function generateTranslationBrief(
     // other failure is intentionally sanitized to avoid raw prompt/response
     // data escaping through an error object.
     if (abortSignal?.aborted) throw error;
-    throw asSafeBriefError();
+    if (isBriefGenerationError(error)) throw error;
+    throw asSafeBriefError(describeProviderError(error));
   } finally {
     // Emit usage even when the provider or local schema rejects the result.
     stageUsage ??= usageRecord({
