@@ -61,9 +61,14 @@ export function getProgressDetail(progress: FileProgress, t: Translate): string 
 }
 
 export function getProgressIndicatorClass(status: TranslationStatus): string | undefined {
-  if (status === "done") return "bg-emerald-600 dark:bg-emerald-500";
-  if (status === "error") return "bg-destructive";
-  return undefined;
+  return status === "error" ? "bg-destructive" : undefined;
+}
+
+export function getStatusVariant(status: TranslationStatus) {
+  if (status === "error") return "destructive" as const;
+  if (status === "done") return "secondary" as const;
+  if (isActiveStatus(status)) return "default" as const;
+  return "outline" as const;
 }
 
 export function TaskStatusIcon({

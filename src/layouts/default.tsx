@@ -9,14 +9,8 @@ import { Sheet } from "@/components/ui/sheet";
 import { useVersion } from "@/hooks/useVersion";
 import { useTranslation } from "@/i18n";
 import { isNewerVersion } from "@/utils/version";
+import { dragRegionStyle, noDragRegionStyle } from "@/lib/appRegion";
 
-const dragRegionStyle = { appRegion: "drag" } as CSSProperties & {
-  appRegion: "drag";
-};
-
-const noDragRegionStyle = { appRegion: "no-drag" } as CSSProperties & {
-  appRegion: "no-drag";
-};
 
 function CheckUpdate() {
   const { i18n, t } = useTranslation();
@@ -102,6 +96,7 @@ export default function DefaultLayout() {
   const isSettingsOpen = location.pathname === "/settings";
   const isTaskSurface = location.pathname === "/" || isSettingsOpen;
   const [addTaskRequest, setAddTaskRequest] = useState(0);
+  const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-muted/30">
@@ -109,8 +104,8 @@ export default function DefaultLayout() {
         {window.electronAPI.platform === "darwin" && (
           <div className="w-14 shrink-0" aria-hidden="true" />
         )}
-        <span className="font-heading text-base font-semibold tracking-tight">Subtitle Translator</span>
-        <div className="flex-1" />
+        <span className="shrink-0 font-heading text-base font-semibold tracking-tight">Subtitle Translator</span>
+        <div ref={setHeaderSlot} className="flex min-w-0 flex-1 items-center justify-end gap-2" />
         {isTaskSurface && (
           <Button
             onClick={() => setAddTaskRequest((request) => request + 1)}
@@ -132,7 +127,7 @@ export default function DefaultLayout() {
       </header>
 
       <main className="min-h-0 flex-1 overflow-hidden bg-background">
-        <Outlet context={{ addTaskRequest }} />
+        <Outlet context={{ addTaskRequest, headerSlot }} />
       </main>
 
       <Sheet open={isSettingsOpen} onOpenChange={(open) => !open && navigate("/")}>
@@ -147,8 +142,8 @@ export default function DefaultLayout() {
         richColors
       />
       <Toaster
-        position="bottom-center"
-        offset={{ bottom: "2rem" }}
+        position="bottom-right"
+        offset={{ bottom: "1.5rem", right: "1.5rem" }}
         richColors
       />
     </div>

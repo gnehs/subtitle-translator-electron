@@ -1457,3 +1457,28 @@ msgstr "改回來源資料夾"
 #: src/i18n-messages.ts
 msgid "tasks.details.output"
 msgstr "輸出檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.file"
+msgstr "檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.status"
+msgstr "狀態"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.progress"
+msgstr "進度"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.settings"
+msgstr "設定"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.actions"
+msgstr "動作"

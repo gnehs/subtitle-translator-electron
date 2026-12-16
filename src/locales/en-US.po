@@ -1457,3 +1457,28 @@ msgstr "Use the source folder"
 #: src/i18n-messages.ts
 msgid "tasks.details.output"
 msgstr "Output file"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.file"
+msgstr "File"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.status"
+msgstr "Status"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.progress"
+msgstr "Progress"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.settings"
+msgstr "Settings"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.table.actions"
+msgstr "Actions"

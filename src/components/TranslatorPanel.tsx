@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocalStorage } from "usehooks-ts";
 import { toast } from "sonner";
 import useFile from "@/hooks/useFile";
@@ -78,6 +79,14 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { noDragRegionStyle } from "@/lib/appRegion";
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import FontPicker from "@/components/FontPicker";
 import TaskRow from "@/components/tasks/TaskRow";
 import TaskDetailSheet, {
@@ -98,6 +107,7 @@ type ModelLoadStatus = "idle" | "loading" | "success" | "error";
 
 type TranslatorPanelProps = {
   addTaskRequest: number;
+  headerSlot: HTMLElement | null;
 };
 
 const supportedExtensions = [".ass", ".ssa", ".srt", ".vtt", ".json"];
@@ -141,7 +151,7 @@ function normalizeContextSize(value: unknown): number {
   return Math.min(MAX_CONTEXT_SIZE, Math.max(0, Math.round(numericValue)));
 }
 
-export default function TranslatorPanel({ addTaskRequest }: TranslatorPanelProps) {
+export default function TranslatorPanel({ addTaskRequest, headerSlot }: TranslatorPanelProps) {
   const { i18n, t } = useTranslation();
   const [files, setFiles] = useFile();
   const [lang, setLang] = useLocalStorage("translate_lang", "");
@@ -872,34 +882,49 @@ export default function TranslatorPanel({ addTaskRequest }: TranslatorPanelProps
           )}
         </div>
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="sticky top-0 z-10 flex h-11 items-center justify-between gap-3 border-b bg-background/95 px-5 backdrop-blur">
-            <p className="truncate text-xs text-muted-foreground" aria-live="polite">
-              {queueSummary}
-            </p>
-            {completedCount > 0 && (
-              <Button variant="ghost" size="xs" className="text-muted-foreground" onClick={clearCompletedFiles}>
-                <ListX data-icon="inline-start" />
-                {t("tasks.queue.clearCompleted")}
-              </Button>
-            )}
-          </div>
-          <ul className="divide-y border-b">
-            {files.map((file) => (
-              <TaskRow
-                key={file.path}
-                file={file}
-                progress={batchProgress[file.path] ?? pendingProgress}
-                fallbackModel={model}
-                fallbackLanguage={lang}
-                canRetry={canRetry(file)}
-                onOpen={() => void openDetails(file)}
-                onRetry={() => retryTask(file)}
-                onRemove={() => removeFile(file.path)}
-              />
-            ))}
-          </ul>
+        <div className="min-h-0 flex-1 overflow-y-auto [&_[data-slot=table-container]]:overflow-visible">
+          <Table className="table-fixed">
+            <TableHeader className="sticky top-0 z-10 bg-background">
+              <TableRow className="hover:bg-transparent [&>th]:h-11 [&>th]:px-3">
+                <TableHead className="pl-6!">{t("tasks.table.file")}</TableHead>
+                <TableHead className="w-28">{t("tasks.table.status")}</TableHead>
+                <TableHead className="w-[28%]">{t("tasks.table.progress")}</TableHead>
+                <TableHead className="hidden w-[20%] lg:table-cell">{t("tasks.table.settings")}</TableHead>
+                <TableHead className="w-24 pr-6! text-right">{t("tasks.table.actions")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {files.map((file) => (
+                <TaskRow
+                  key={file.path}
+                  file={file}
+                  progress={batchProgress[file.path] ?? pendingProgress}
+                  fallbackModel={model}
+                  fallbackLanguage={lang}
+                  canRetry={canRetry(file)}
+                  onOpen={() => void openDetails(file)}
+                  onRetry={() => retryTask(file)}
+                  onRemove={() => removeFile(file.path)}
+                />
+              ))}
+            </TableBody>
+          </Table>
         </div>
+      )}
+
+      {headerSlot && files.length > 0 && createPortal(
+        <>
+          <p className="min-w-0 truncate text-sm text-muted-foreground" aria-live="polite">
+            {queueSummary}
+          </p>
+          {completedCount > 0 && (
+            <Button variant="outline" onClick={clearCompletedFiles} style={noDragRegionStyle}>
+              <ListX data-icon="inline-start" />
+              {t("tasks.queue.clearCompleted")}
+            </Button>
+          )}
+        </>,
+        headerSlot
       )}
 
       {isDragging && (
