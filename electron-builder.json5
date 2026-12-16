@@ -46,5 +46,6 @@
         ]
       }
     ],
+    "artifactName": "subtitle-translator_${version}.${ext}"
   }
 }
