@@ -39,12 +39,15 @@ export const defaultAdaptiveLayoutOptions: AdaptiveLayoutOptions = {
   boundarySnapToleranceMs: 250,
 };
 
-export type SubtitleOutputFormat =
-  | "srt-translation"
-  | "srt-bilingual"
-  | "srt-original-translation"
-  | "ass-bilingual"
-  | "ass-original-translation";
+export {
+  adaptiveSubtitleOutputFormats,
+  getSubtitleOutputFileSuffix,
+  isSubtitleOutputFormat,
+  normalizeSubtitleOutputFormats,
+  subtitleOutputFormats,
+  type SubtitleOutputFormat,
+} from "../../electron/shared/subtitle-output-formats";
+import type { SubtitleOutputFormat } from "../../electron/shared/subtitle-output-formats";
 
 export type TranslationStatus =
   | "pending"
@@ -114,7 +117,7 @@ export interface TranslationParams {
   mode: TranslationMode;
   lang: string;
   additional: string;
-  outputFormat: SubtitleOutputFormat;
+  outputFormats: SubtitleOutputFormat[];
   assFonts: {
     translationFont: string;
     originalFont: string;
@@ -143,6 +146,7 @@ export interface BatchProgress {
   currentCue?: number;
   analysis?: string | null;
   outputPath?: string;
+  outputPaths?: string[];
   previewCues?: SubtitleCuePreview[];
   usageSummary?: TranslationUsageSummary;
   warnings?: AdaptiveSubtitleViolation[];

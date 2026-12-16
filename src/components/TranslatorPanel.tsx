@@ -21,7 +21,6 @@ import type {
   AvailableModel,
   SubtitleCuePreview,
   SubtitleFile,
-  SubtitleOutputFormat,
   TranslationMode,
 } from "@/types/electron-api";
 import { translationModes } from "@/types/electron-api";
@@ -63,7 +62,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -91,6 +90,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import FontPicker from "@/components/FontPicker";
+import OutputFormatPicker from "@/components/OutputFormatPicker";
+import useOutputFormats from "@/hooks/useOutputFormats";
 import TaskRow from "@/components/tasks/TaskRow";
 import TaskDetailSheet, {
   type PreviewLoadStatus,
@@ -116,39 +117,8 @@ type TranslatorPanelProps = {
 };
 
 const supportedExtensions = [".ass", ".ssa", ".srt", ".vtt", ".json"];
-const subtitleOutputFormats: readonly SubtitleOutputFormat[] = [
-  "srt-translation",
-  "srt-bilingual",
-  "srt-original-translation",
-  "ass-bilingual",
-  "ass-original-translation",
-];
-const adaptiveOutputFormats: readonly SubtitleOutputFormat[] = [
-  "srt-translation",
-  "ass-bilingual",
-];
 const DEFAULT_CONTEXT_SIZE = 5;
 const MAX_CONTEXT_SIZE = 100;
-
-function getLegacyOutputFormat(): SubtitleOutputFormat {
-  if (typeof window === "undefined") return "srt-translation";
-
-  try {
-    const stored = window.localStorage.getItem("subtitle_output_format");
-    if (!stored) return "srt-translation";
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(stored);
-    } catch {
-      parsed = stored;
-    }
-    return typeof parsed === "string" && subtitleOutputFormats.includes(parsed as SubtitleOutputFormat)
-      ? (parsed as SubtitleOutputFormat)
-      : "srt-translation";
-  } catch {
-    return "srt-translation";
-  }
-}
 
 function normalizeContextSize(value: unknown): number {
   const numericValue = typeof value === "number" ? value : Number(value);
@@ -179,16 +149,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
   const [concurrency] = useTranslationConcurrency();
   const [translationSuccessCount, incrementTranslationSuccessCount] =
     useTranslationSuccessCount();
-  const [strictOutputFormat, setStrictOutputFormat] =
-    useLocalStorage<SubtitleOutputFormat>(
-      "strict_output_format",
-      getLegacyOutputFormat
-    );
-  const [adaptiveOutputFormat, setAdaptiveOutputFormat] =
-    useLocalStorage<SubtitleOutputFormat>(
-      "adaptive_output_format",
-      "srt-translation"
-    );
+  const [outputFormatsByMode, setOutputFormats] = useOutputFormats();
   const [assTranslationFont, setAssTranslationFont] = useLocalStorage(
     "ass_translation_font",
     ""
@@ -223,7 +184,8 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
   const [modelPickerOpen, setModelPickerOpen] = useState(false);
   const [modelSearch, setModelSearch] = useState("");
   const isTranslating = activeTranslationCount > 0;
-  const outputFormat = mode === "adaptive" ? adaptiveOutputFormat : strictOutputFormat;
+  const outputFormats = outputFormatsByMode[mode];
+  const hasAssOutput = outputFormats.some((format) => format.startsWith("ass-"));
   const prompt = mode === "adaptive" ? adaptivePrompt : strictPrompt;
   const hasAdaptiveUnsupportedPendingFile = pendingFiles.some((file) => {
     const lowerName = file.name.toLowerCase();
@@ -252,11 +214,6 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
   const hasUnsupportedPendingFiles =
     pendingUnsupportedFiles.length > 0 || hasAdaptiveUnsupportedPendingFile;
 
-  useEffect(() => {
-    if (!adaptiveOutputFormats.includes(adaptiveOutputFormat)) {
-      setAdaptiveOutputFormat("srt-translation");
-    }
-  }, [adaptiveOutputFormat, setAdaptiveOutputFormat]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lastPreviewUpdateRef = useRef(0);
   const previewRequestIdRef = useRef(0);
@@ -663,21 +620,13 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
     const batchMode: TranslationMode =
       batchProgress[translatableFiles[0].path]?.mode || mode;
     const batchPrompt = batchMode === "adaptive" ? adaptivePrompt : strictPrompt;
-    const batchOutputFormat =
-      batchMode === "adaptive" ? adaptiveOutputFormat : strictOutputFormat;
+    const batchOutputFormats = outputFormatsByMode[batchMode];
     if (!lang.trim()) {
       toast.error(t("toast.targetLanguageRequired"));
       return;
     }
     if (!keys.some((key) => key.trim().length > 0)) {
       toast.error(t("toast.apiKeyRequired"));
-      return;
-    }
-    if (
-      batchMode === "adaptive" &&
-      !adaptiveOutputFormats.includes(batchOutputFormat)
-    ) {
-      toast.error(t("error.adaptiveUnsupportedOutputFormat"));
       return;
     }
     if (
@@ -740,7 +689,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
           mode: batchMode,
           lang,
           additional,
-          outputFormat: batchOutputFormat,
+          outputFormats: batchOutputFormats,
           assFonts: {
             translationFont: assTranslationFont,
             originalFont: assOriginalFont,
@@ -828,7 +777,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
   const hasCustomAdvancedSettings =
     outputDirectory.length > 0 ||
     normalizedContextSize !== DEFAULT_CONTEXT_SIZE ||
-    (outputFormat.startsWith("ass-") &&
+    (hasAssOutput &&
       (assTranslationFont.length > 0 || assOriginalFont.length > 0));
 
   const modelHelp = !apiKey
@@ -1195,51 +1144,17 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
                       <FieldLabel htmlFor="task-output-format">
                         {t("tasks.output.label")}
                       </FieldLabel>
-                      <Select
-                        value={outputFormat}
-                        onValueChange={(value) => {
-                          const nextFormat = value as SubtitleOutputFormat;
-                          if (mode === "adaptive") setAdaptiveOutputFormat(nextFormat);
-                          else setStrictOutputFormat(nextFormat);
-                        }}
-                      >
-                        <SelectTrigger id="task-output-format" className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            <SelectLabel>SRT</SelectLabel>
-                            <SelectItem value="srt-translation">
-                              {t("tasks.output.srtTranslation")}
-                            </SelectItem>
-                            {mode === "strict" && (
-                              <>
-                                <SelectItem value="srt-bilingual">
-                                  {t("tasks.output.srtBilingual")}
-                                </SelectItem>
-                                <SelectItem value="srt-original-translation">
-                                  {t("tasks.output.srtOriginalTranslation")}
-                                </SelectItem>
-                              </>
-                            )}
-                          </SelectGroup>
-                          <SelectSeparator />
-                          <SelectGroup>
-                            <SelectLabel>ASS</SelectLabel>
-                            <SelectItem value="ass-bilingual">
-                              {t("tasks.output.assBilingual")}
-                            </SelectItem>
-                            {mode === "strict" && (
-                              <SelectItem value="ass-original-translation">
-                                {t("tasks.output.assOriginalTranslation")}
-                              </SelectItem>
-                            )}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                      {mode === "adaptive" && (
-                        <FieldDescription>{t("tasks.output.adaptiveLocked")}</FieldDescription>
-                      )}
+                      <OutputFormatPicker
+                        id="task-output-format"
+                        mode={mode}
+                        value={outputFormats}
+                        onValueChange={(formats) => setOutputFormats(mode, formats)}
+                      />
+                      <FieldDescription>
+                        {mode === "adaptive"
+                          ? t("tasks.output.adaptiveLocked")
+                          : t("tasks.output.description")}
+                      </FieldDescription>
                     </Field>
                     {mode === "adaptive" && (
                       <aside className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
@@ -1316,7 +1231,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
                     />
                     <FieldDescription>{t("tasks.context.description")}</FieldDescription>
                   </Field>
-                  {outputFormat.startsWith("ass-") && (
+                  {hasAssOutput && (
                     <>
                       <Field>
                         <FieldLabel htmlFor="task-ass-translation-font">

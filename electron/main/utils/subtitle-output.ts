@@ -1,12 +1,18 @@
-export const subtitleOutputFormats = [
-  "srt-translation",
-  "srt-bilingual",
-  "srt-original-translation",
-  "ass-bilingual",
-  "ass-original-translation",
-] as const;
+import type { SubtitleOutputFormat } from "../../shared/subtitle-output-formats.ts";
 
-export type SubtitleOutputFormat = (typeof subtitleOutputFormats)[number];
+export {
+  adaptiveSubtitleOutputFormats,
+  getSubtitleOutputFileSuffix,
+  normalizeSubtitleOutputFormats,
+  subtitleOutputFormats,
+  type SubtitleOutputFormat,
+} from "../../shared/subtitle-output-formats.ts";
+
+export interface SubtitleOutputTarget {
+  format: SubtitleOutputFormat;
+  path: string;
+}
+
 export type SubtitleOutputExtension = "srt" | "ass";
 
 const ASS_STYLE_FORMAT = [
@@ -25,23 +31,6 @@ export function getSubtitleOutputExtension(
   outputFormat: SubtitleOutputFormat
 ): SubtitleOutputExtension {
   return outputFormat.startsWith("ass-") ? "ass" : "srt";
-}
-
-export function getSubtitleOutputFileSuffix(
-  outputFormat: SubtitleOutputFormat
-): string {
-  switch (outputFormat) {
-    case "srt-translation":
-      return "translated.srt";
-    case "srt-bilingual":
-      return "bilingual.srt";
-    case "srt-original-translation":
-      return "bilingual.original-translated.srt";
-    case "ass-bilingual":
-      return "bilingual.ass";
-    case "ass-original-translation":
-      return "bilingual.original-translated.ass";
-  }
 }
 
 export function isBilingualOutput(outputFormat: SubtitleOutputFormat): boolean {

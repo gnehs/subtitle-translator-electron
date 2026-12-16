@@ -14,7 +14,6 @@ import useAdaptivePrompt from "@/hooks/useAdaptivePrompt";
 import useTranslationMode from "@/hooks/useTranslationMode";
 import {
   translationConcurrencyOptions,
-  type SubtitleOutputFormat,
   type TranslationConcurrency,
 } from "@/types/electron-api";
 import { Button } from "@/components/ui/button";
@@ -30,8 +29,6 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
-  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -43,6 +40,8 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import FontPicker from "@/components/FontPicker";
+import OutputFormatPicker from "@/components/OutputFormatPicker";
+import useOutputFormats from "@/hooks/useOutputFormats";
 import {
   AlertCircle,
   AlertTriangle,
@@ -62,39 +61,6 @@ import { cn } from "@/lib/utils";
 type ConnectionStatus = "idle" | "loading" | "success" | "error";
 type SettingsSection =
   "general" | "api" | "translation" | "output" | "performance" | "advanced";
-
-const subtitleOutputFormats: readonly SubtitleOutputFormat[] = [
-  "srt-translation",
-  "srt-bilingual",
-  "srt-original-translation",
-  "ass-bilingual",
-  "ass-original-translation",
-];
-const adaptiveOutputFormats: readonly SubtitleOutputFormat[] = [
-  "srt-translation",
-  "ass-bilingual",
-];
-
-function getLegacyOutputFormat(): SubtitleOutputFormat {
-  if (typeof window === "undefined") return "srt-translation";
-
-  try {
-    const stored = window.localStorage.getItem("subtitle_output_format");
-    if (!stored) return "srt-translation";
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(stored);
-    } catch {
-      parsed = stored;
-    }
-    return typeof parsed === "string" &&
-      subtitleOutputFormats.includes(parsed as SubtitleOutputFormat)
-      ? (parsed as SubtitleOutputFormat)
-      : "srt-translation";
-  } catch {
-    return "srt-translation";
-  }
-}
 
 function getConnectionErrorKey(error: unknown) {
   const message = error instanceof Error ? error.message : "";
@@ -173,16 +139,7 @@ export default function Settings() {
     useState<ConnectionStatus>("idle");
   const [connectionMessage, setConnectionMessage] = useState("");
   const connectionRequestRef = useRef(0);
-  const [strictOutputFormat, setStrictOutputFormat] =
-    useLocalStorage<SubtitleOutputFormat>(
-      "strict_output_format",
-      getLegacyOutputFormat,
-    );
-  const [adaptiveOutputFormat, setAdaptiveOutputFormat] =
-    useLocalStorage<SubtitleOutputFormat>(
-      "adaptive_output_format",
-      "srt-translation",
-    );
+  const [outputFormatsByMode, setOutputFormats] = useOutputFormats();
   const [assTranslationFont, setAssTranslationFont] = useLocalStorage(
     "ass_translation_font",
     "",
@@ -193,16 +150,10 @@ export default function Settings() {
   );
   const apiKey = keys.find((key) => key.trim().length > 0)?.trim() || "";
   const normalizedApiHost = host.trim();
-  const outputFormat =
-    mode === "adaptive" ? adaptiveOutputFormat : strictOutputFormat;
+  const outputFormats = outputFormatsByMode[mode];
   const prompt = mode === "adaptive" ? adaptivePrompt : strictPrompt;
   const setPrompt = mode === "adaptive" ? setAdaptivePrompt : setStrictPrompt;
 
-  useEffect(() => {
-    if (!adaptiveOutputFormats.includes(adaptiveOutputFormat)) {
-      setAdaptiveOutputFormat("srt-translation");
-    }
-  }, [adaptiveOutputFormat, setAdaptiveOutputFormat]);
 
   const changeLanguage = async (nextLanguage: string) => {
     const activatedLocale = await dynamicActivate(nextLanguage);
@@ -646,57 +597,22 @@ export default function Settings() {
               {activeSection === "output" && (
                 <>
                   <Field>
-                    <FieldLabel>{t("tasks.output.label")}</FieldLabel>
-                    <Select
-                      value={outputFormat}
-                      onValueChange={(value) => {
-                        const nextFormat = value as SubtitleOutputFormat;
-                        if (mode === "adaptive")
-                          setAdaptiveOutputFormat(nextFormat);
-                        else setStrictOutputFormat(nextFormat);
-                      }}
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectLabel>SRT</SelectLabel>
-                          <SelectItem value="srt-translation">
-                            {t("tasks.output.srtTranslation")}
-                          </SelectItem>
-                          {mode === "strict" && (
-                            <>
-                              <SelectItem value="srt-bilingual">
-                                {t("tasks.output.srtBilingual")}
-                              </SelectItem>
-                              <SelectItem value="srt-original-translation">
-                                {t("tasks.output.srtOriginalTranslation")}
-                              </SelectItem>
-                            </>
-                          )}
-                        </SelectGroup>
-                        <SelectSeparator />
-                        <SelectGroup>
-                          <SelectLabel>ASS</SelectLabel>
-                          <SelectItem value="ass-bilingual">
-                            {t("tasks.output.assBilingual")}
-                          </SelectItem>
-                          {mode === "strict" && (
-                            <SelectItem value="ass-original-translation">
-                              {t("tasks.output.assOriginalTranslation")}
-                            </SelectItem>
-                          )}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
+                    <FieldLabel htmlFor="settings-output-format">
+                      {t("tasks.output.label")}
+                    </FieldLabel>
+                    <OutputFormatPicker
+                      id="settings-output-format"
+                      mode={mode}
+                      value={outputFormats}
+                      onValueChange={(formats) => setOutputFormats(mode, formats)}
+                    />
                     <FieldDescription>
                       {mode === "adaptive"
                         ? t("tasks.output.adaptiveLocked")
                         : t("tasks.output.description")}
                     </FieldDescription>
                   </Field>
-                  {outputFormat.startsWith("ass-") && (
+                  {outputFormats.some((format) => format.startsWith("ass-")) && (
                     <>
                       <Field>
                         <FieldLabel htmlFor="settings-ass-translation-font">

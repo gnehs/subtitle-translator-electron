@@ -20,6 +20,7 @@ import {
   type TranslationCacheDocument,
 } from "./utils/translate";
 import { createSubtitlePreview } from "./utils/subtitle-preview";
+import type { SubtitleOutputTarget } from "./utils/subtitle-output";
 import { RequestRateLimiter } from "./utils/request-rate-limiter";
 import {
   type TranslationSourceFingerprint,
@@ -59,7 +60,7 @@ export interface StrictTranslationFileInput {
   requestRateLimiter: RequestRateLimiter;
   translationConfigFingerprint: string;
   input: StrictTranslationInput;
-  outputPath: string;
+  outputs: readonly SubtitleOutputTarget[];
   usageRecords: StageUsage[];
   analysisCache: Map<string, string>;
   retryRequest?: <T>(
@@ -137,14 +138,22 @@ export async function processStrictTranslationFile(
     requestRateLimiter,
     translationConfigFingerprint,
     input: translationInput,
-    outputPath,
+    outputs,
     usageRecords,
     analysisCache,
   } = input;
   const sessionId = randomUUID();
+  const outputPath = outputs[0].path;
+  const outputPaths = outputs.map((output) => output.path);
+  const saveOutputs = (translated: ParsedSubtitle): void => {
+    for (const output of outputs) {
+      saveTranslated(output.path, translated, output.format, params.assFonts);
+    }
+  };
   const sendStrictProgress = (progress: BatchProgress): void => {
     input.sendProgress({
       ...progress,
+      outputPaths,
       mode: "strict",
       usageSummary: createUsageSummary(usageRecords),
     });
@@ -202,12 +211,7 @@ export async function processStrictTranslationFile(
   const chunks = splitIntoChunk(subtitle, 20);
   if (chunks.length === 0) {
     abortSignal.throwIfAborted();
-    saveTranslated(
-      outputPath,
-      parsed,
-      params.outputFormat,
-      params.assFonts
-    );
+    saveOutputs(parsed);
     await checkpointWriter.wait().catch((error: unknown) => {
       console.warn("Failed to finish translation checkpoint:", error);
     });
@@ -409,12 +413,7 @@ export async function processStrictTranslationFile(
 
     // 寫入部分成果供即時預覽
     try {
-      saveTranslated(
-        outputPath,
-        parsed,
-        params.outputFormat,
-        params.assFonts
-      );
+      saveOutputs(parsed);
     } catch (e) {
       console.warn("Failed to write partial translated file:", e);
     }
@@ -443,7 +442,7 @@ export async function processStrictTranslationFile(
 
   // Final write
   abortSignal.throwIfAborted();
-  saveTranslated(outputPath, parsed, params.outputFormat, params.assFonts);
+  saveOutputs(parsed);
   await checkpointWriter.wait().catch((error: unknown) => {
     console.warn("Failed to finish translation checkpoint:", error);
   });
@@ -458,5 +457,5 @@ export async function processStrictTranslationFile(
     previewCues: createSubtitlePreview(subtitle, subtitle),
   });
   await removeTranslationCheckpoint(checkpointPath);
-  console.log(`Saved translated file to: ${outputPath}`);
+  console.log(`Saved translated files to: ${outputPaths.join(", ")}`);
 }

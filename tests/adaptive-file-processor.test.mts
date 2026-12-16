@@ -6,6 +6,7 @@ import test from "node:test";
 
 import { processAdaptiveTranslationFile } from "../electron/main/process-adaptive-translation-file.ts";
 import { RequestRateLimiter } from "../electron/main/utils/request-rate-limiter.ts";
+import type { SubtitleOutputTarget } from "../electron/main/utils/subtitle-output.ts";
 import { callAdaptiveAgentTool } from "../electron/main/utils/adaptive/agent-tools.ts";
 import type {
   AdaptiveAgentSessionInput,
@@ -68,7 +69,11 @@ test("adaptive file processor writes many-to-many SRT and reuses complete v3 wit
   const checkpointPath = path.join(directory, "sample.translation.json");
   fs.writeFileSync(sourcePath, sourceSrt, "utf8");
   const stats = fs.statSync(sourcePath);
-  const progress: Array<{ status: string; previewCues?: unknown[] }> = [];
+  const progress: Array<{
+    status: string;
+    previewCues?: unknown[];
+    outputPaths?: string[];
+  }> = [];
   const counter = { agent: 0, fallback: 0 };
   const params = {
     apiKeys: ["test-key"],
@@ -78,7 +83,7 @@ test("adaptive file processor writes many-to-many SRT and reuses complete v3 wit
     mode: "adaptive" as const,
     lang: "Traditional Chinese",
     additional: "Use Taiwanese terminology.",
-    outputFormat: "srt-translation" as const,
+    outputFormats: ["srt-translation" as const],
     assFonts: { translationFont: "", originalFont: "" },
     concurrency: 1 as const,
     delay: 0,
@@ -89,15 +94,20 @@ test("adaptive file processor writes many-to-many SRT and reuses complete v3 wit
   const run = (
     modelClient: AdaptiveModelClient,
     adaptiveLayoutOptions = {},
-    outputFormat: "srt-translation" | "ass-bilingual" = "srt-translation",
-    requestedOutputPath = outputPath
+    outputs: SubtitleOutputTarget[] = [
+      { format: "srt-translation", path: outputPath },
+    ]
   ) =>
     processAdaptiveTranslationFile({
       file: { path: sourcePath, name: "sample.srt" },
-      params: { ...params, outputFormat, adaptiveLayoutOptions },
+      params: {
+        ...params,
+        outputFormats: outputs.map((output) => output.format),
+        adaptiveLayoutOptions,
+      },
       abortSignal: new AbortController().signal,
       requestRateLimiter: new RequestRateLimiter({ requestsPerMinute: 10_000 }),
-      outputPath: requestedOutputPath,
+      outputs,
       checkpointPath,
       sourceName: "sample.srt",
       sourceExtension: "srt",
@@ -136,14 +146,15 @@ test("adaptive file processor writes many-to-many SRT and reuses complete v3 wit
     assert.match(fs.readFileSync(outputPath, "utf8"), /我不知道他是你哥哥。/);
 
     const assOutputPath = path.join(directory, "sample.bilingual.ass");
+    fs.writeFileSync(outputPath, "stale", "utf8");
     const assReuseCounter = { agent: 0, fallback: 0 };
-    await run(
-      createFakeClient(assReuseCounter),
-      {},
-      "ass-bilingual",
-      assOutputPath
-    );
+    await run(createFakeClient(assReuseCounter), {}, [
+      { format: "srt-translation", path: outputPath },
+      { format: "ass-bilingual", path: assOutputPath },
+    ]);
     assert.deepEqual(assReuseCounter, { agent: 0, fallback: 0 });
+    assert.match(fs.readFileSync(outputPath, "utf8"), /我不知道他是你哥哥。/);
+    assert.deepEqual(progress.at(-1)?.outputPaths, [outputPath, assOutputPath]);
     const assOutput = fs.readFileSync(assOutputPath, "utf8");
     assert.match(assOutput, /Style: ST Original/);
     assert.match(assOutput, /Style: ST Translation/);
@@ -193,7 +204,7 @@ test("adaptive file processor falls back to strict one-to-one when the agent doe
         mode: "adaptive",
         lang: "Traditional Chinese",
         additional: "Use Taiwanese terminology.",
-        outputFormat: "srt-translation",
+        outputFormats: ["srt-translation"],
         assFonts: { translationFont: "", originalFont: "" },
         concurrency: 1,
         delay: 0,
@@ -202,7 +213,7 @@ test("adaptive file processor falls back to strict one-to-one when the agent doe
       },
       abortSignal: new AbortController().signal,
       requestRateLimiter: new RequestRateLimiter({ requestsPerMinute: 10_000 }),
-      outputPath,
+      outputs: [{ format: "srt-translation", path: outputPath }],
       checkpointPath,
       sourceName: "sample.srt",
       sourceExtension: "srt",
@@ -266,7 +277,7 @@ test("adaptive file processor completes an empty subtitle without model calls", 
         mode: "adaptive",
         lang: "Traditional Chinese",
         additional: "",
-        outputFormat: "srt-translation",
+        outputFormats: ["srt-translation"],
         assFonts: { translationFont: "", originalFont: "" },
         concurrency: 1,
         delay: 0,
@@ -274,7 +285,7 @@ test("adaptive file processor completes an empty subtitle without model calls", 
       },
       abortSignal: new AbortController().signal,
       requestRateLimiter: new RequestRateLimiter({ requestsPerMinute: 10_000 }),
-      outputPath,
+      outputs: [{ format: "srt-translation", path: outputPath }],
       checkpointPath,
       sourceName: "empty.srt",
       sourceExtension: "srt",

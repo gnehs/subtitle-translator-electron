@@ -59,6 +59,7 @@ import {
   type RenderAdaptiveSrtResult,
 } from "./utils/adaptive/renderer.ts";
 import { renderAdaptiveAss } from "./utils/adaptive/ass-renderer.ts";
+import type { SubtitleOutputTarget } from "./utils/subtitle-output.ts";
 import {
   defaultAdaptiveLayoutOptions,
   type AdaptiveCheckpointScene,
@@ -82,7 +83,7 @@ export interface AdaptiveTranslationFileInput {
   params: AdaptiveParams;
   abortSignal: AbortSignal;
   requestRateLimiter: RequestRateLimiter;
-  outputPath: string;
+  outputs: readonly SubtitleOutputTarget[];
   checkpointPath: string;
   sourceName: string;
   sourceExtension: "srt" | "vtt";
@@ -348,17 +349,47 @@ async function writeAtomic(filePath: string, content: string): Promise<void> {
   }
 }
 
-function renderAdaptiveOutput(
+type AdaptiveOutputRender = {
+  path: string;
+  rendered: RenderAdaptiveSrtResult;
+};
+
+function renderAdaptiveOutputs(
   source: ParsedSubtitle,
   scenes: readonly AdaptiveCheckpointScene[],
   layoutOptions: Partial<AdaptiveLayoutOptions>,
-  params: AdaptiveParams
-): RenderAdaptiveSrtResult {
-  return params.outputFormat === "ass-bilingual"
-    ? renderAdaptiveAss(source, scenes, layoutOptions, {
-        assFonts: params.assFonts,
-      })
-    : renderAdaptiveSrt(source, scenes, layoutOptions);
+  params: AdaptiveParams,
+  outputs: readonly SubtitleOutputTarget[]
+): [AdaptiveOutputRender, ...AdaptiveOutputRender[]] {
+  const renders = outputs.map((output) => ({
+    path: output.path,
+    rendered:
+      output.format === "ass-bilingual"
+        ? renderAdaptiveAss(source, scenes, layoutOptions, {
+            assFonts: params.assFonts,
+          })
+        : renderAdaptiveSrt(source, scenes, layoutOptions),
+  }));
+  if (renders.length === 0) {
+    throw new Error(translationErrorCodes.adaptiveUnsupportedOutputFormat);
+  }
+  return renders as [AdaptiveOutputRender, ...AdaptiveOutputRender[]];
+}
+
+function hasAdaptiveRenderErrors(renders: readonly AdaptiveOutputRender[]): boolean {
+  return renders.some(({ rendered }) =>
+    rendered.violations.some((item) => item.severity === "error")
+  );
+}
+
+async function writeAdaptiveOutputs(
+  renders: readonly AdaptiveOutputRender[]
+): Promise<void> {
+  await Promise.all(
+    renders.map(({ path: outputPath, rendered }) =>
+      writeAtomic(outputPath, rendered.content)
+    )
+  );
 }
 
 function createAdaptivePreview(
@@ -423,7 +454,7 @@ export async function processAdaptiveTranslationFile(
   });
   const layoutFingerprint = createAdaptiveLayoutFingerprint({
     layoutEngineVersion: 1,
-    outputFormat: params.outputFormat,
+    outputFormat: params.outputFormats.join("+"),
     layoutOptions,
     targetLanguage: params.lang,
   });
@@ -462,16 +493,18 @@ export async function processAdaptiveTranslationFile(
       canReuseAdaptiveCheckpoint(checkpoint, resumeOptions)
     ) {
       checkpoint.translation.layoutFingerprint = layoutFingerprint;
-      const rendered = renderAdaptiveOutput(
+      const renders = renderAdaptiveOutputs(
         source,
         checkpoint.scenes,
         layoutOptions,
-        params
+        params,
+        input.outputs
       );
-      if (rendered.violations.some((item) => item.severity === "error")) {
+      if (hasAdaptiveRenderErrors(renders)) {
         throw new Error(translationErrorCodes.adaptiveIncompleteCoverage);
       }
-      await writeAtomic(input.outputPath, rendered.content);
+      await writeAdaptiveOutputs(renders);
+      const rendered = renders[0].rendered;
       const writer = createAdaptiveCheckpointWriter(input.checkpointPath);
       await writer.write(checkpoint);
       await writer.wait();
@@ -482,7 +515,8 @@ export async function processAdaptiveTranslationFile(
         status: "done",
         totalCues: getSubtitleCues(source).length,
         currentCue: countCoveredSourceCues(checkpoint.scenes),
-        outputPath: input.outputPath,
+        outputPath: input.outputs[0].path,
+        outputPaths: input.outputs.map((output) => output.path),
         usageSummary: checkpoint.usageSummary,
         warnings: rendered.violations.filter((item) => item.severity === "warning"),
         previewCues: createAdaptivePreview(
@@ -542,7 +576,8 @@ export async function processAdaptiveTranslationFile(
   const totalTranslatable = sourceCues.filter((cue) => !cue.flags.empty).length;
   const usageRecords: StageUsage[] = [...checkpoint.usage];
   let outputWrite = Promise.resolve();
-  const outputPath = input.outputPath;
+  const outputPath = input.outputs[0].path;
+  const outputPaths = input.outputs.map((output) => output.path);
 
   const sendAdaptiveProgress = (
     status: BatchProgress["status"],
@@ -559,6 +594,7 @@ export async function processAdaptiveTranslationFile(
       totalCues: totalTranslatable,
       currentCue: covered,
       outputPath,
+      outputPaths,
       usageSummary: toUsageSummary(usageRecords),
       ...(warnings ? { warnings: [...warnings] } : {}),
       ...(previewCues ? { previewCues } : {}),
@@ -704,18 +740,18 @@ export async function processAdaptiveTranslationFile(
         const completedScenes = checkpoint!.scenes.filter(
           (scene) => scene.status === "done"
         );
-        const rendered = renderAdaptiveOutput(
+        const renders = renderAdaptiveOutputs(
           source,
           completedScenes,
           layoutOptions,
-          params
+          params,
+          input.outputs
         );
+        const rendered = renders[0].rendered;
         const currentWarnings = rendered.violations.filter(
           (item) => item.severity === "warning"
         );
-        outputWrite = outputWrite.then(() =>
-          writeAtomic(outputPath, rendered.content)
-        );
+        outputWrite = outputWrite.then(() => writeAdaptiveOutputs(renders));
         await outputWrite;
         sendAdaptiveProgress(
           "rendering",
@@ -755,17 +791,19 @@ export async function processAdaptiveTranslationFile(
   throwIfAborted(abortSignal);
   checkpoint.usage = [...usageRecords, ...translateResult.usages.filter((usage) => !usageRecords.includes(usage))];
   checkpoint.usageSummary = toUsageSummary(checkpoint.usage);
-  const finalRender: RenderAdaptiveSrtResult = renderAdaptiveOutput(
+  const finalRenders = renderAdaptiveOutputs(
     source,
     checkpoint.scenes,
     layoutOptions,
-    params
+    params,
+    input.outputs
   );
-  if (finalRender.violations.some((item) => item.severity === "error")) {
+  if (hasAdaptiveRenderErrors(finalRenders)) {
     throw new Error(translationErrorCodes.adaptiveIncompleteCoverage);
   }
+  const finalRender = finalRenders[0].rendered;
   await outputWrite;
-  await writeAtomic(outputPath, finalRender.content);
+  await writeAdaptiveOutputs(finalRenders);
   checkpoint.state = "complete";
   checkpoint.translation.layoutFingerprint = layoutFingerprint;
   await writer.write(checkpoint);

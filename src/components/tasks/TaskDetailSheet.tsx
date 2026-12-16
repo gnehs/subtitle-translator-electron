@@ -143,6 +143,8 @@ export default function TaskDetailSheet({
   const { t } = useTranslation();
   const progressValue = clampProgress(progress);
   const usage = progress.usageSummary;
+  const outputPaths =
+    progress.outputPaths ?? (progress.outputPath ? [progress.outputPath] : []);
   const metadata = [
     { label: t("tasks.model.label"), value: progress.model || fallbackModel || t("tasks.model.notSet") },
     { label: t("tasks.language.label"), value: progress.targetLanguage || fallbackLanguage || t("tasks.language.notSet") },
@@ -201,11 +203,13 @@ export default function TaskDetailSheet({
                     <dd className="truncate" title={item.value}>{item.value}</dd>
                   </div>
                 ))}
-                {progress.outputPath && (
+                {outputPaths.length > 0 && (
                   <>
                     <dt className="text-muted-foreground">{t("tasks.details.output")}</dt>
-                    <dd className="break-all select-text">
-                      {progress.outputPath}
+                    <dd className="flex flex-col gap-1 break-all select-text">
+                      {outputPaths.map((outputPath) => (
+                        <span key={outputPath}>{outputPath}</span>
+                      ))}
                     </dd>
                   </>
                 )}

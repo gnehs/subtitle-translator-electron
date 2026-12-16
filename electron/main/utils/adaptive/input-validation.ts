@@ -1,9 +1,12 @@
 import { translationErrorCodes } from "../../../shared/translation-error-codes.ts";
-import type { SubtitleOutputFormat } from "../subtitle-output.ts";
+import {
+  adaptiveSubtitleOutputFormats,
+  type SubtitleOutputFormat,
+} from "../subtitle-output.ts";
 
 export interface AdaptiveInputValidationInput {
   extension: string;
-  outputFormat: SubtitleOutputFormat;
+  outputFormats: readonly SubtitleOutputFormat[];
   checkpointHeader?: {
     version?: unknown;
     kind?: unknown;
@@ -18,12 +21,12 @@ export interface AdaptiveInputValidationInput {
  */
 export function getAdaptiveInputValidationError({
   extension,
-  outputFormat,
+  outputFormats,
   checkpointHeader,
 }: AdaptiveInputValidationInput): string | undefined {
   if (
-    outputFormat !== "srt-translation" &&
-    outputFormat !== "ass-bilingual"
+    outputFormats.length === 0 ||
+    outputFormats.some((format) => !adaptiveSubtitleOutputFormats.includes(format))
   ) {
     return translationErrorCodes.adaptiveUnsupportedOutputFormat;
   }

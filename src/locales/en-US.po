@@ -311,7 +311,7 @@ msgstr "Choose the interface language and work preferences."
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:240
 msgid "tasks.output.description"
-msgstr "This option applies to this batch."
+msgstr "Check as many formats as you like. Each one is saved as its own file."
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:189
@@ -1451,7 +1451,7 @@ msgstr "Use the source folder"
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts
 msgid "tasks.details.output"
-msgstr "Output file"
+msgstr "Output files"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts

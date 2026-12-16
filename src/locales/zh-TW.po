@@ -311,7 +311,7 @@ msgstr "選擇介面語言與工作偏好。"
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:240
 msgid "tasks.output.description"
-msgstr "選擇輸出檔案格式與字幕內容。"
+msgstr "可勾選多種格式，每種格式各輸出一個檔案。"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:189

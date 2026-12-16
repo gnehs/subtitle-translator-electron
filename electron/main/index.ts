@@ -43,8 +43,10 @@ import type { AdaptiveTranslationCheckpointV3 } from "./utils/adaptive/types";
 import { normalizeAssFontName } from "./utils/ass-bilingual";
 import {
   getSubtitleOutputFileSuffix,
+  normalizeSubtitleOutputFormats,
   subtitleOutputFormats,
   type SubtitleOutputFormat,
+  type SubtitleOutputTarget,
 } from "./utils/subtitle-output";
 import { fetchAvailableModels } from "./utils/models";
 import { RequestRateLimiter } from "./utils/request-rate-limiter";
@@ -167,7 +169,10 @@ const translationParamsSchema = z.object({
     .default("strict"),
   lang: z.string(),
   additional: z.string(),
-  outputFormat: z.enum(subtitleOutputFormats),
+  outputFormats: z
+    .array(z.enum(subtitleOutputFormats))
+    .min(1)
+    .transform(normalizeSubtitleOutputFormats),
   assFonts: z
     .object({
       translationFont: z.string().max(100).transform(normalizeAssFontName),
@@ -231,7 +236,7 @@ function getInputExtension(filePath: string): string {
 
 function assertAdaptiveTranslationInput(
   filePath: string,
-  outputFormat: SubtitleOutputFormat
+  outputFormats: readonly SubtitleOutputFormat[]
 ): void {
   const extension = getInputExtension(filePath);
   let checkpointHeader:
@@ -256,7 +261,7 @@ function assertAdaptiveTranslationInput(
 
   const errorCode = getAdaptiveInputValidationError({
     extension,
-    outputFormat,
+    outputFormats,
     checkpointHeader,
   });
   if (errorCode) throw new Error(errorCode);
@@ -457,6 +462,18 @@ function getTranslatedPath(
     outputDirectory ?? path.dirname(filePath),
     `${basename}.${getSubtitleOutputFileSuffix(outputFormat)}`
   );
+}
+
+function getTranslatedOutputs(
+  filePath: string,
+  outputFormats: readonly SubtitleOutputFormat[],
+  outputDirectory?: string,
+  sourceName = path.basename(filePath)
+): SubtitleOutputTarget[] {
+  return outputFormats.map((format) => ({
+    format,
+    path: getTranslatedPath(filePath, format, outputDirectory, sourceName),
+  }));
 }
 
 function getTranslationCachePath(
@@ -1054,14 +1071,14 @@ ipcMain.handle("batch-translate", async (event, request: unknown) => {
       abortSignal.throwIfAborted();
 
       if (params.mode === "adaptive") {
-        assertAdaptiveTranslationInput(file.path, params.outputFormat);
+        assertAdaptiveTranslationInput(file.path, params.outputFormats);
         const adaptiveMetadata = getAdaptiveSourceMetadata(file.path);
         const outputDirectory = getValidatedOutputDirectory(
           params.outputDirectory
         );
-        const adaptiveOutputPath = getTranslatedPath(
+        const adaptiveOutputs = getTranslatedOutputs(
           file.path,
-          params.outputFormat,
+          params.outputFormats,
           outputDirectory,
           adaptiveMetadata.sourceName
         );
@@ -1069,9 +1086,9 @@ ipcMain.handle("batch-translate", async (event, request: unknown) => {
           getInputExtension(file.path) === "json"
             ? file.path
             : getTranslationCachePath(file.path, adaptiveMetadata.sourceName);
-        outputPath = adaptiveOutputPath;
+        outputPath = adaptiveOutputs[0].path;
         releasePathClaims = claimTranslationPaths(
-          [adaptiveOutputPath, adaptiveCheckpointPath],
+          [...adaptiveOutputs.map((output) => output.path), adaptiveCheckpointPath],
           batchPathClaims
         );
 
@@ -1080,7 +1097,7 @@ ipcMain.handle("batch-translate", async (event, request: unknown) => {
           params,
           abortSignal,
           requestRateLimiter,
-          outputPath: adaptiveOutputPath,
+          outputs: adaptiveOutputs,
           checkpointPath: adaptiveCheckpointPath,
           sourceName: adaptiveMetadata.sourceName,
           sourceExtension: adaptiveMetadata.sourceExtension,
@@ -1101,17 +1118,17 @@ ipcMain.handle("batch-translate", async (event, request: unknown) => {
       const outputDirectory = getValidatedOutputDirectory(
         params.outputDirectory
       );
-      const translatedOutputPath = getTranslatedPath(
+      const translatedOutputs = getTranslatedOutputs(
         file.path,
-        params.outputFormat,
+        params.outputFormats,
         outputDirectory,
         input.sourceName
       );
-      outputPath = translatedOutputPath;
+      outputPath = translatedOutputs[0].path;
       const checkpointPath = input.checkpointPath;
       analysisCache.delete(file.path);
       releasePathClaims = claimTranslationPaths(
-        [translatedOutputPath, checkpointPath],
+        [...translatedOutputs.map((output) => output.path), checkpointPath],
         batchPathClaims
       );
       await processStrictTranslationFile({
@@ -1121,7 +1138,7 @@ ipcMain.handle("batch-translate", async (event, request: unknown) => {
         requestRateLimiter,
         translationConfigFingerprint,
         input,
-        outputPath: translatedOutputPath,
+        outputs: translatedOutputs,
         usageRecords,
         analysisCache,
         retryRequest: (fn, delay, signal) =>
