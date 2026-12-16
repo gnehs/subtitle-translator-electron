@@ -23,19 +23,28 @@ test("merging adjacent cues and covering the rest yields a submittable draft", (
 
   const merged = workspace.edit({ from: 0, to: 1, targets: ["我不知道他是你哥哥。"] });
   assert.equal(merged.ok, true);
-  const split = workspace.edit({ from: 2, to: 2, targets: ["我本來想", "告訴你。"] });
-  assert.equal(split.ok, true);
+  const single = workspace.edit({ from: 2, to: 2, targets: ["我本來想告訴你。"] });
+  assert.equal(single.ok, true);
 
   assert.deepEqual(workspace.toDraft(), {
     blocks: [
       { take: 2, targets: ["我不知道他是你哥哥。"] },
-      { take: 1, targets: ["我本來想", "告訴你。"] },
+      { take: 1, targets: ["我本來想告訴你。"] },
     ],
   });
   const check = workspace.submit();
   assert.equal(check.ok, true, JSON.stringify(check.errors));
   assert.equal(workspace.submitted, true);
   assert.match(workspace.view(), /=> \[0-1\] "我不知道他是你哥哥。"/);
+});
+
+test("a block cannot hold more targets than the cues it covers", () => {
+  const workspace = createSceneWorkspace(threeCueScene());
+  const split = workspace.edit({ from: 2, to: 2, targets: ["我本來想", "告訴你。"] });
+  assert.equal(split.ok, false);
+  if (split.ok) return;
+  assert.ok(split.errors.some((item) => item.code === "adaptive.workspace.moreTargetsThanCues"));
+  assert.equal(workspace.edit({ from: 1, to: 2, targets: ["他是你哥哥。", "我本來想告訴你。"] }).ok, true);
 });
 
 test("an overlapping edit replaces whole blocks and reports the cues it uncovered", () => {

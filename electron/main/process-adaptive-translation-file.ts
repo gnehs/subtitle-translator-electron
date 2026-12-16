@@ -453,7 +453,7 @@ export async function processAdaptiveTranslationFile(
     adaptiveWorkflow: ADAPTIVE_AGENT_WORKFLOW,
   });
   const layoutFingerprint = createAdaptiveLayoutFingerprint({
-    layoutEngineVersion: 1,
+    layoutEngineVersion: 2,
     outputFormat: params.outputFormats.join("+"),
     layoutOptions,
     targetLanguage: params.lang,

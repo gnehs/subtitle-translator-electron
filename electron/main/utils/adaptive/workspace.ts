@@ -145,6 +145,16 @@ export function createSceneWorkspace(
         ),
       );
     }
+    if (targets.length > span) {
+      errors.push(
+        diagnostic(
+          range,
+          "error",
+          "adaptive.workspace.moreTargetsThanCues",
+          `Each target appears and disappears with whole source cues, so a block of ${span} cue(s) holds at most ${span} target(s); got ${targets.length}.`,
+        ),
+      );
+    }
     if (targets.some((text) => text.length === 0)) {
       errors.push(
         diagnostic(range, "error", "adaptive.workspace.emptyTarget", "Every target must be non-empty."),

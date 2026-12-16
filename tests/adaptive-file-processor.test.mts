@@ -50,7 +50,7 @@ function createFakeClient(counter: { agent: number; fallback: number }): Adaptiv
       callAdaptiveAgentTool(session, "edit", {
         from: 2,
         to: 2,
-        targets: ["我本來想告訴你真相，", "但怕你會離開。"],
+        targets: ["我本來想告訴你真相，但怕你會離開。"],
       });
       callAdaptiveAgentTool(session, "finish", {});
       return { usage: sessionUsage(input), finishReason: "stop" };
@@ -62,7 +62,7 @@ function createFakeClient(counter: { agent: number; fallback: number }): Adaptiv
   };
 }
 
-test("adaptive file processor writes many-to-many SRT and reuses complete v3 without model calls", async () => {
+test("adaptive file processor writes many-to-one SRT and reuses complete v3 without model calls", async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "adaptive-file-"));
   const sourcePath = path.join(directory, "sample.srt");
   const outputPath = path.join(directory, "sample.translated.srt");
@@ -123,7 +123,7 @@ test("adaptive file processor writes many-to-many SRT and reuses complete v3 wit
     assert.match(output, /我不知道他是你哥哥。/);
     assert.match(output, /我本來想告訴你真相/);
     assert.match(output, /但怕你會離開。/);
-    assert.equal((output.match(/-->/g) ?? []).length, 3);
+    assert.equal((output.match(/-->/g) ?? []).length, 2);
 
     const checkpoint = JSON.parse(fs.readFileSync(checkpointPath, "utf8"));
     assert.equal(checkpoint.version, 3);
@@ -136,7 +136,7 @@ test("adaptive file processor writes many-to-many SRT and reuses complete v3 wit
     assert.equal(checkpoint.usageSummary.requestCount, 1);
     const done = progress.at(-1);
     assert.equal(done?.status, "done");
-    assert.equal(done?.previewCues?.length, 3);
+    assert.equal(done?.previewCues?.length, 2);
     assert.equal((done?.previewCues?.[0] as { kind?: string })?.kind, "adaptive");
 
     fs.writeFileSync(outputPath, "stale", "utf8");

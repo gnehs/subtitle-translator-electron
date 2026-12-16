@@ -299,31 +299,6 @@ function targetCpsThresholds(
     : { soft: options.softMaxCpsLatin, hard: options.hardMaxCpsLatin };
 }
 
-function canUseDirectBoundaries(
-  targetTexts: readonly string[],
-  sourceCues: readonly AdaptiveSourceCue[],
-  options: LayoutOptionsWithDefaults,
-): boolean {
-  if (targetTexts.length !== sourceCues.length || sourceCues.length === 0) {
-    return false;
-  }
-  for (let index = 1; index < sourceCues.length; index += 1) {
-    const previous = sourceCues[index - 1];
-    const current = sourceCues[index];
-    if (previous && current && current.startMs < previous.endMs) return false;
-  }
-  for (let index = 0; index < targetTexts.length; index += 1) {
-    const cue = sourceCues[index];
-    const text = targetTexts[index] ?? "";
-    const { durationMs, cps } = durationAndCps(text, cue.startMs, cue.endMs);
-    const thresholds = targetCpsThresholds(text, options);
-    if (cue.startMs >= cue.endMs || durationMs < options.minCueDurationMs || cps > thresholds.hard) {
-      return false;
-    }
-  }
-  return true;
-}
-
 function mergeText(left: string, right: string): string {
   const separator =
     detectTextLayoutProfile(`${left}${right}`) === "cjk" ||
@@ -352,94 +327,82 @@ function mergeShortestAdjacent(targets: readonly string[]): string[] {
   return merged;
 }
 
-function allocateWeightedDurations(
-  count: number,
-  blockStart: number,
-  blockEnd: number,
-  targets: readonly string[],
-  minCueDurationMs: number,
-): number[] {
-  const duration = Math.max(0, Math.floor(blockEnd - blockStart));
-  if (count <= 0) return [];
-  const weights = targets.map((target) => Math.max(1, countReadingUnits(target)));
-  const weightTotal = weights.reduce((sum, weight) => sum + weight, 0);
-  const minimumTotal = count * minCueDurationMs;
-  const durations = new Array<number>(count).fill(0);
-
-  if (duration >= minimumTotal) {
-    const remainder = duration - minimumTotal;
-    let allocated = 0;
-    const fractions = weights.map((weight, index) => {
-      const exact = (remainder * weight) / weightTotal;
-      const base = Math.floor(exact);
-      durations[index] = minCueDurationMs + base;
-      allocated += base;
-      return { index, fraction: exact - base };
-    });
-    fractions.sort((left, right) => left.index - right.index);
-    fractions.sort((left, right) => right.fraction - left.fraction || left.index - right.index);
-    for (let index = 0; index < remainder - allocated; index += 1) {
-      const target = fractions[index % fractions.length];
-      if (target) durations[target.index] += 1;
-    }
-    return durations;
-  }
-
-  // The caller should merge targets before reaching this branch.  Keep every
-  // cue strictly positive as a final defensive measure; the resulting
-  // insufficient-duration violation explains why the minimum could not hold.
-  const positive = Math.max(1, Math.floor(duration / count));
-  durations.fill(positive);
-  let excess = durations.reduce((sum, value) => sum + value, 0) - duration;
-  for (let index = durations.length - 1; index >= 0 && excess > 0; index -= 1) {
-    const removable = Math.max(0, durations[index] - 1);
-    const amount = Math.min(removable, excess);
-    durations[index] -= amount;
-    excess -= amount;
-  }
-  return durations;
+interface CueSpanTiming {
+  starts: number[];
+  ends: number[];
 }
 
-function snapBoundaries(
-  starts: number[],
-  ends: number[],
+/**
+ * Time target cues from whole source cues: target `j` starts when its first
+ * source cue appears and ends when its last one disappears, so a translation
+ * never changes while the original it sits on is still on screen. `splits`
+ * are the source cue indexes at which targets 2..N begin.
+ */
+function timingForSplits(
+  splits: readonly number[],
+  sourceCues: readonly AdaptiveSourceCue[],
+): CueSpanTiming {
+  const firsts = [0, ...splits];
+  const lasts = [...splits.map((split) => split - 1), sourceCues.length - 1];
+  const starts = firsts.map((index) => Math.floor(sourceCues[index]!.startMs));
+  // Overlapping source cues would make neighbouring targets overlap; the next
+  // target's entrance wins so the timeline stays monotonic.
+  const ends = lasts.map((index, target) =>
+    Math.min(Math.floor(sourceCues[index]!.endMs), starts[target + 1] ?? Number.POSITIVE_INFINITY),
+  );
+  return { starts, ends };
+}
+
+function* splitCandidates(
+  cueCount: number,
+  targetCount: number,
+  from = 1,
+): Generator<number[]> {
+  if (targetCount <= 1) {
+    yield [];
+    return;
+  }
+  for (let split = from; split <= cueCount - targetCount + 1; split += 1) {
+    for (const rest of splitCandidates(cueCount, targetCount - 1, split + 1)) {
+      yield [split, ...rest];
+    }
+  }
+}
+
+/**
+ * Pick the source cue boundaries that best match each target's share of the
+ * text to its share of the block's time. Too-short and non-positive targets
+ * are penalised so they are chosen only when no other split exists.
+ */
+function chooseCueSplits(
+  targetTexts: readonly string[],
   sourceCues: readonly AdaptiveSourceCue[],
   blockStart: number,
   blockEnd: number,
   options: LayoutOptionsWithDefaults,
-): void {
-  if (starts.length <= 1) return;
-  const candidates = sourceCues
-    .slice(0, -1)
-    .map((cue) => cue.endMs)
-    .filter((time) => time > blockStart && time < blockEnd);
-  for (let index = 0; index < ends.length - 1; index += 1) {
-    const current = ends[index];
-    let nearest: number | undefined;
-    let distance = Number.POSITIVE_INFINITY;
-    for (const candidate of candidates) {
-      const candidateDistance = Math.abs(candidate - current);
-      if (
-        candidateDistance <= options.boundarySnapToleranceMs &&
-        candidateDistance < distance &&
-        candidate > (index === 0 ? blockStart : starts[index]) &&
-        candidate < (index + 1 === ends.length - 1 ? blockEnd : ends[index + 1])
-      ) {
-        nearest = candidate;
-        distance = candidateDistance;
+): CueSpanTiming {
+  const weights = targetTexts.map((target) => Math.max(1, countReadingUnits(target)));
+  const weightTotal = weights.reduce((sum, weight) => sum + weight, 0);
+  const span = Math.max(1, blockEnd - blockStart);
+  let best: { timing: CueSpanTiming; cost: number } | undefined;
+  for (const splits of splitCandidates(sourceCues.length, targetTexts.length)) {
+    const timing = timingForSplits(splits, sourceCues);
+    let cost = 0;
+    let cumulativeWeight = 0;
+    for (let index = 0; index < targetTexts.length; index += 1) {
+      const durationMs = timing.ends[index]! - timing.starts[index]!;
+      if (durationMs <= 0) cost += 1_000;
+      else if (durationMs < options.minCueDurationMs) cost += 10;
+      cumulativeWeight += weights[index]!;
+      if (index < targetTexts.length - 1) {
+        const textShare = cumulativeWeight / weightTotal;
+        const timeShare = (timing.starts[index + 1]! - blockStart) / span;
+        cost += (textShare - timeShare) ** 2;
       }
     }
-    if (nearest === undefined) continue;
-    const previousStart = index === 0 ? blockStart : starts[index];
-    const nextEnd = index + 1 === ends.length - 1 ? blockEnd : ends[index + 1];
-    if (
-      nearest - previousStart >= options.minCueDurationMs &&
-      nextEnd - nearest >= options.minCueDurationMs
-    ) {
-      ends[index] = nearest;
-      starts[index + 1] = nearest;
-    }
+    if (!best || cost < best.cost) best = { timing, cost };
   }
+  return best!.timing;
 }
 
 function sourceCueFromBlock(
@@ -493,40 +456,32 @@ export function layoutAdaptiveBlock(
     return { targetCues: [], violations, targetTexts };
   }
 
+  if (targetTexts.length > blockCues.length) {
+    violations.push(
+      violation(
+        "adaptive.layout.moreTargetsThanCues",
+        "warning",
+        "Each target must cover at least one whole source cue; extra targets were merged.",
+        { targetCount: targetTexts.length, sourceCueCount: blockCues.length },
+      ),
+    );
+  }
   while (
     targetTexts.length > 1 &&
-    (blockEnd - blockStart < targetTexts.length * resolved.minCueDurationMs ||
+    (targetTexts.length > blockCues.length ||
+      blockEnd - blockStart < targetTexts.length * resolved.minCueDurationMs ||
       blockEnd - blockStart < targetTexts.length)
   ) {
     targetTexts = mergeShortestAdjacent(targetTexts);
   }
 
-  const direct = canUseDirectBoundaries(targetTexts, blockCues, resolved);
-  let starts: number[];
-  let ends: number[];
-  if (direct) {
-    starts = blockCues.map((cue) => Math.floor(cue.startMs));
-    ends = blockCues.map((cue) => Math.floor(cue.endMs));
-  } else {
-    const durations = allocateWeightedDurations(
-      targetTexts.length,
-      blockStart,
-      blockEnd,
-      targetTexts,
-      resolved.minCueDurationMs,
-    );
-    starts = [];
-    ends = [];
-    let cursor = Math.floor(blockStart);
-    for (const duration of durations) {
-      starts.push(cursor);
-      cursor += duration;
-      ends.push(cursor);
-    }
-    if (ends.length > 0) ends[ends.length - 1] = Math.floor(blockEnd);
-    if (starts.length > 1) starts[0] = Math.floor(blockStart);
-    snapBoundaries(starts, ends, blockCues, blockStart, blockEnd, resolved);
-  }
+  const { starts, ends } = chooseCueSplits(
+    targetTexts,
+    blockCues,
+    blockStart,
+    blockEnd,
+    resolved,
+  );
 
   if (blockEnd - blockStart < targetTexts.length * resolved.minCueDurationMs) {
     violations.push(

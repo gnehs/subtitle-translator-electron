@@ -50,26 +50,64 @@ test("Intl.Segmenter counts graphemes rather than UTF-16 code units", () => {
   assert.equal(detectTextLayoutProfile("hello world"), "latin");
 });
 
-test("uses union span for one target and weighted allocation for two targets", () => {
+test("one target spans the union of its source cues", () => {
   const sources = [cue(0, "A", 1_000, 2_000), cue(1, "B", 2_050, 4_000)];
   const merged = layoutAdaptiveBlock(block([0, 1], ["AB"]), sources);
   assert.equal(merged.targetCues.length, 1);
   assert.equal(merged.targetCues[0]?.startMs, 1_000);
   assert.equal(merged.targetCues[0]?.endMs, 4_000);
+});
 
-  const split = layoutAdaptiveBlock(
+test("splits targets only at source cue boundaries, weighted by text length", () => {
+  const sources = [
+    cue(0, "A", 1_000, 2_000),
+    cue(1, "B", 2_200, 3_000),
+    cue(2, "C", 3_100, 7_000),
+  ];
+  const result = layoutAdaptiveBlock(
+    block([0, 1, 2], ["short", "a much longer second subtitle"]),
+    sources,
+  );
+  assert.deepEqual(
+    result.targetCues.map((target) => [target.startMs, target.endMs]),
+    [[1_000, 2_000], [2_200, 7_000]],
+  );
+
+  const shortFirst = layoutAdaptiveBlock(
+    block([0, 1, 2], ["a much longer first subtitle text", "tail"]),
+    [cue(0, "A", 1_000, 2_000), cue(1, "B", 2_000, 5_000), cue(2, "C", 5_000, 6_000)],
+  );
+  assert.deepEqual(
+    shortFirst.targetCues.map((target) => [target.startMs, target.endMs]),
+    [[1_000, 5_000], [5_000, 6_000]],
+  );
+});
+
+test("never splits one source cue across several targets", () => {
+  const result = layoutAdaptiveBlock(
     block([0], ["short", "a much longer second subtitle"]),
     [cue(0, "A", 1_000, 7_000)],
   );
-  assert.equal(split.targetCues.length, 2);
-  assert.equal(split.targetCues[0]?.startMs, 1_000);
-  assert.equal(split.targetCues.at(-1)?.endMs, 7_000);
-  assert.ok(split.targetCues.every((target) => target.startMs < target.endMs));
-  assert.ok(
-    split.targetCues.slice(1).every((target, index) =>
-      target.startMs >= (split.targetCues[index]?.endMs ?? 0),
-    ),
+  assert.deepEqual(
+    result.targetCues.map((target) => [target.startMs, target.endMs]),
+    [[1_000, 7_000]],
   );
+  assert.equal(result.targetTexts[0], "short a much longer second subtitle");
+  assert.ok(
+    result.violations.some((item) => item.code === "adaptive.layout.moreTargetsThanCues"),
+  );
+});
+
+test("clamps overlapping source cues so targets stay monotonic", () => {
+  const result = layoutAdaptiveBlock(
+    block([0, 1], ["甲", "乙"]),
+    [cue(0, "A", 1_000, 2_500), cue(1, "B", 2_000, 3_500)],
+  );
+  assert.deepEqual(
+    result.targetCues.map((target) => [target.startMs, target.endMs]),
+    [[1_000, 2_000], [2_000, 3_500]],
+  );
+  assert.ok(!result.violations.some((item) => item.severity === "error"));
 });
 
 test("retains equal source/target boundaries when all durations are legal", () => {

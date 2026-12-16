@@ -62,10 +62,17 @@ test("renders 2→1 and 1→2 in source order with continuous SRT numbering", ()
   assert.match(result.content, /00:00:04,000 --> 00:00:05,000\n真的嗎？\n$/);
 
   const splitResult = renderAdaptiveSrt(
-    [sourceCue("I wanted to tell you the truth, but I was afraid you would leave.", 1_000, 5_000)],
-    [scene(0, 0, [translationBlock("split", 0, 0, [0], ["我想告訴你真相。", "但我害怕你會離開。"])]),],
+    [
+      sourceCue("I wanted to tell you the truth,", 1_000, 2_800),
+      sourceCue("but I was afraid you would leave.", 2_900, 5_000),
+    ],
+    [scene(0, 1, [translationBlock("split", 0, 1, [0, 1], ["我想告訴你真相。", "但我害怕你會離開。"])]),],
   );
   assert.equal(splitResult.targetCues.length, 2);
+  assert.deepEqual(
+    splitResult.targetCues.map((cue) => [cue.startMs, cue.endMs]),
+    [[1_000, 2_800], [2_900, 5_000]],
+  );
   assert.match(splitResult.content, /^1\n/);
   assert.match(splitResult.content, /\n\n2\n/);
 });

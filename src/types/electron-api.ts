@@ -24,7 +24,6 @@ export interface AdaptiveLayoutOptions {
   softMaxCpsLatin: number;
   hardMaxCpsLatin: number;
   minCueDurationMs: number;
-  boundarySnapToleranceMs: number;
 }
 
 export const defaultAdaptiveLayoutOptions: AdaptiveLayoutOptions = {
@@ -36,7 +35,6 @@ export const defaultAdaptiveLayoutOptions: AdaptiveLayoutOptions = {
   softMaxCpsLatin: 17,
   hardMaxCpsLatin: 22,
   minCueDurationMs: 500,
-  boundarySnapToleranceMs: 250,
 };
 
 export {

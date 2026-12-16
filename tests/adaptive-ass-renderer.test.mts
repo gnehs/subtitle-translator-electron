@@ -141,10 +141,10 @@ test("writes translation and original in one event so nothing estimates the gap"
 
 test("supports one-to-many target blocks and ASS-safe markup", () => {
   const result = renderAdaptiveAss(
-    [sourceCue("<i>Say {hello}</i>\\Nnext", 1_000, 5_000)],
+    [sourceCue("<i>Say {hello}</i>\\Nnext", 1_000, 3_000), sourceCue("then", 3_000, 5_000)],
     [
-      scene(0, 0, [
-        translationBlock("split", 0, 0, [0], ["<b>{safe}</b>", "{\\pos(0,0)}"]),
+      scene(0, 1, [
+        translationBlock("split", 0, 1, [0, 1], ["<b>{safe}</b>", "{\\pos(0,0)}"]),
       ]),
     ],
   );
