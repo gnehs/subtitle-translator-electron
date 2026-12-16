@@ -385,9 +385,9 @@ export default function Settings() {
 
               {activeSection === "api" && (
                 <>
-                  <aside className="flex gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
+                  <aside className="flex gap-3 rounded-lg border bg-muted/40 p-3 text-sm">
                     <Info
-                      className="mt-0.5 size-4 shrink-0 text-primary"
+                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
                       aria-hidden="true"
                     />
                     <p className="text-muted-foreground">

@@ -54,11 +54,6 @@ msgstr ""
 #~ msgstr "仅储存翻译字幕"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:292
-msgid "tasks.details.preview.noWarning"
-msgstr "—"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:187
 msgid "tasks.queue.completed"
 msgstr "{count} 个已完成"
@@ -77,16 +72,6 @@ msgstr "已选取 {count} 个文件"
 #: src/i18n-messages.ts:130
 msgid "settings.concurrency.options.parallel"
 msgstr "{count} 个并行任务"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:225
-msgid "tasks.model.helpSuccess"
-msgstr "已载入 {count} 个模型；也可使用自定义模型 ID。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:185
-msgid "tasks.queue.active"
-msgstr "{count} 个任务正在处理"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:177
@@ -117,11 +102,6 @@ msgstr "锁定的字幕片段被意外合并或拆分。"
 #: src/i18n-messages.ts:54
 msgid "about.title"
 msgstr "关于"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:194
-msgid "tasks.table.actions"
-msgstr "操作"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:121
@@ -224,11 +204,6 @@ msgid "tasks.mode.adaptiveDescription"
 msgstr "允许合并或拆分相邻字幕，改善语序与阅读体验。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:261
-msgid "tasks.details.stage.analyze"
-msgstr "分析"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:162
 msgid "task.status.analyzing"
 msgstr "分析中"
@@ -294,11 +269,6 @@ msgid "tasks.model.available"
 msgstr "可用模型"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:226
-msgid "tasks.model.helpIdle"
-msgstr "打开此选单时会自动载入可用模型。"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:63
 msgid "translate.back"
 msgstr "返回"
@@ -317,11 +287,6 @@ msgstr "缓存输入 token"
 #: src/i18n-messages.ts:14
 msgid "cancel"
 msgstr "取消"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:255
-msgid "tasks.output.select"
-msgstr "选择"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:182
@@ -454,11 +419,6 @@ msgid "task.progress.cue"
 msgstr "第 {current} / {total} 段"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:259
-msgid "tasks.details.progress"
-msgstr "目前进度"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:218
 msgid "tasks.model.custom"
 msgstr "自定义模型"
@@ -569,11 +529,6 @@ msgid "tasks.empty.checkpoint"
 msgstr "翻译失败时会保留暂存文件，方便拖回继续；成功后会自动删除。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:264
-msgid "tasks.details.stage.fallback"
-msgstr "降级"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:173
 msgid "task.progress.fallback"
 msgstr "降级为 Strict 翻译"
@@ -582,11 +537,6 @@ msgstr "降级为 Strict 翻译"
 #: src/i18n-messages.ts:69
 msgid "translate.file"
 msgstr "档案"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:190
-msgid "tasks.table.file"
-msgstr "文件"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:87
@@ -754,11 +704,6 @@ msgid "tasks.language.notSet"
 msgstr "尚未设置目标语言"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:180
-msgid "tasks.empty.title"
-msgstr "尚无任务"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:143
 msgid "error.noValidApiKeys"
 msgstr "未提供有效的 API 密钥。"
@@ -819,16 +764,6 @@ msgid "tasks.output.originalFontDescription"
 msgstr "选填。ASS 原文会使用此字体，字号为来源样式的 70%。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:265
-msgid "tasks.details.stage.organize"
-msgstr "整理"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:286
-msgid "tasks.details.preview.origin"
-msgstr "来源"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:77
 msgid "translate.output"
 msgstr "输出"
@@ -879,19 +814,9 @@ msgid "translate.context.plot_summary"
 msgstr "剧情摘要"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:260
-msgid "tasks.details.stage.prepare"
-msgstr "准备"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:17
 msgid "pressEnterToUse"
 msgstr "按 Enter 使用"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:192
-msgid "tasks.table.progress"
-msgstr "进度"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:47
@@ -904,19 +829,9 @@ msgid "settings.provider"
 msgstr "供应商"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:186
-msgid "tasks.queue.ready"
-msgstr "队列已就绪"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:40
 msgid "api.presets.title"
 msgstr "快速预设"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:271
-msgid "tasks.details.previewLoadingDescription"
-msgstr "正在读取此任务的最新字幕内容。"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:73
@@ -937,11 +852,6 @@ msgstr "渲染中"
 #: src/i18n-messages.ts:174
 msgid "task.progress.rendering"
 msgstr "正在生成字幕输出"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:263
-msgid "tasks.details.stage.repair"
-msgstr "修复"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:290
@@ -1059,11 +969,6 @@ msgid "settings"
 msgstr "设定"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:193
-msgid "tasks.table.settings"
-msgstr "设置"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:103
 msgid "settings.navigation.label"
 msgstr "设置分类"
@@ -1074,19 +979,9 @@ msgid "toast.filesSkipped"
 msgstr "已略过 {count} 个不支持的文件"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:283
-msgid "tasks.details.preview.source"
-msgstr "来源"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:288
 msgid "tasks.details.preview.sourceRange"
 msgstr "来源 {range}"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:160
-msgid "task.sourceFolder"
-msgstr "来源文件夹"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:61
@@ -1112,11 +1007,6 @@ msgstr "SRT・译文＋原文"
 #: src/i18n-messages.ts:79
 msgid "translate.start"
 msgstr "开始翻译"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:191
-msgid "tasks.table.status"
-msgstr "状态"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:119
@@ -1184,24 +1074,9 @@ msgid "tasks.language.label"
 msgstr "目标语言"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:284
-msgid "tasks.details.preview.targetTime"
-msgstr "目标时间"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:258
-msgid "tasks.details.title"
-msgstr "任务详情"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:303
 msgid "toast.taskRemoved"
 msgstr "任务已移除"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:181
-msgid "tasks.empty.description"
-msgstr "新增任务后会自动开始"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:29
@@ -1324,18 +1199,8 @@ msgid "translate.tokens"
 msgstr "词元"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:262
-msgid "tasks.details.stage.translate"
-msgstr "翻译"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:163
 msgid "task.status.translating"
-msgstr "翻译中"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:188
-msgid "tasks.queue.translating"
 msgstr "翻译中"
 
 #. js-lingui-explicit-id
@@ -1351,11 +1216,6 @@ msgstr "翻译中..."
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:109
 msgid "settings.translation.title"
-msgstr "翻译"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:285
-msgid "tasks.details.preview.translation"
 msgstr "翻译"
 
 #. js-lingui-explicit-id
@@ -1524,11 +1384,6 @@ msgid "update.description"
 msgstr "版本 {version} 已可下载。查看更新内容并安装最新版本。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:199
-msgid "tasks.actions.viewDetails"
-msgstr "查看详情"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:198
 msgid "tasks.aria.viewDetails"
 msgstr "查看 {file} 翻译详情"
@@ -1544,19 +1399,9 @@ msgid "task.progress.waiting"
 msgstr "等待开始"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:287
-msgid "tasks.details.preview.warning"
-msgstr "警告"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:281
 msgid "tasks.details.warnings"
 msgstr "警告"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:256
-msgid "tasks.output.directoryDescription"
-msgstr "未选择时会输出到来源字幕文件所在文件夹。"
 
 #. js-lingui-explicit-id
 #: src/i18n-messages.ts:24
@@ -1567,3 +1412,48 @@ msgstr "您可以选择供应商（例如 OpenRouter、OpenAI 等）并在该供
 #: src/i18n-messages.ts:107
 msgid "settings.api.description"
 msgstr "API 密钥只会储存在本机浏览器的本地存储空间。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.empty.dropTitle"
+msgstr "将字幕文件拖放到这里"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.empty.dropDescription"
+msgstr "或手动选择文件，确认设置后就会开始翻译。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.drop.release"
+msgstr "松开以添加文件"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.summary.total"
+msgstr "{count} 个任务"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.summary.active"
+msgstr "{count} 个进行中"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.summary.failed"
+msgstr "{count} 个失败"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.submit"
+msgstr "开始翻译 {count} 个文件"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.output.directoryReset"
+msgstr "改回源文件夹"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.details.output"
+msgstr "输出文件"
