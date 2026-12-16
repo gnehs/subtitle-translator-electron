@@ -1482,3 +1482,13 @@ msgstr "设置"
 #: src/i18n-messages.ts
 msgid "tasks.table.actions"
 msgstr "操作"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.summary.pending"
+msgstr "{count} 个等待中"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.summary.overall"
+msgstr "整体进度 {progress}%"

@@ -188,6 +188,8 @@ export const messages = {
   "tasks.table.progress": defineMessage({ id: "tasks.table.progress", message: "Progress" }),
   "tasks.table.settings": defineMessage({ id: "tasks.table.settings", message: "Settings" }),
   "tasks.table.actions": defineMessage({ id: "tasks.table.actions", message: "Actions" }),
+  "tasks.summary.pending": defineMessage({ id: "tasks.summary.pending", message: "{count} waiting" }),
+  "tasks.summary.overall": defineMessage({ id: "tasks.summary.overall", message: "Overall {progress}%" }),
   "tasks.empty.chooseFile": defineMessage({ id: "tasks.empty.chooseFile", message: "Choose files" }),
   "tasks.empty.formats": defineMessage({ id: "tasks.empty.formats", message: "Supported formats: ass, ssa, srt, vtt, and translation checkpoint JSON." }),
   "tasks.empty.checkpoint": defineMessage({ id: "tasks.empty.checkpoint", message: "Failed translations keep their checkpoint so you can drop them back in to continue; checkpoints are deleted after success." }),

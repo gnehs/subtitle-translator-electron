@@ -66,6 +66,7 @@ import {
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { Progress } from "@/components/ui/progress";
 import {
   AlertCircle,
   ChevronDown,
@@ -93,8 +94,10 @@ import TaskDetailSheet, {
   type PreviewLoadStatus,
 } from "@/components/tasks/TaskDetailSheet";
 import {
+  clampProgress,
   isActiveStatus,
   pendingProgress,
+  TaskStatusIcon,
   type FileProgress,
 } from "@/components/tasks/status";
 import { getLocalizedError } from "@/utils/translationError";
@@ -409,12 +412,19 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
   const failedCount = files.filter(
     (file) => batchProgress[file.path]?.status === "error"
   ).length;
-  const queueSummary = [
-    t("tasks.summary.total", { count: files.length }),
-    activeCount > 0 && t("tasks.summary.active", { count: activeCount }),
-    completedCount > 0 && t("tasks.queue.completed", { count: completedCount }),
-    failedCount > 0 && t("tasks.summary.failed", { count: failedCount }),
-  ].filter(Boolean).join(" · ");
+  const pendingCount = files.length - activeCount - completedCount - failedCount;
+  const statusCounts = [
+    { status: "translating", count: activeCount, labelId: "tasks.summary.active" },
+    { status: "done", count: completedCount, labelId: "tasks.queue.completed" },
+    { status: "error", count: failedCount, labelId: "tasks.summary.failed" },
+    { status: "pending", count: pendingCount, labelId: "tasks.summary.pending" },
+  ] as const;
+  const overallProgress = files.length === 0
+    ? 0
+    : files.reduce(
+        (sum, file) => sum + clampProgress(batchProgress[file.path] ?? pendingProgress),
+        0
+      ) / files.length;
   const shouldShowCoffeeBanner =
     translationSuccessCount > TRANSLATION_SUCCESS_THRESHOLD;
 
@@ -912,17 +922,41 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
         </div>
       )}
 
-      {headerSlot && files.length > 0 && createPortal(
-        <>
-          <p className="min-w-0 truncate text-sm text-muted-foreground" aria-live="polite">
-            {queueSummary}
-          </p>
-          {completedCount > 0 && (
-            <Button variant="outline" onClick={clearCompletedFiles} style={noDragRegionStyle}>
-              <ListX data-icon="inline-start" />
-              {t("tasks.queue.clearCompleted")}
-            </Button>
+      {files.length > 0 && (
+        <footer
+          className="flex h-9 shrink-0 items-center gap-4 border-t bg-muted/40 px-6 text-xs text-muted-foreground"
+          aria-live="polite"
+        >
+          <span className="font-medium text-foreground">
+            {t("tasks.summary.total", { count: files.length })}
+          </span>
+          {statusCounts.map(({ status, count, labelId }) =>
+            count > 0 ? (
+              <span key={status} className="flex items-center gap-1.5 whitespace-nowrap">
+                <TaskStatusIcon status={status} className="size-3.5" />
+                {t(labelId, { count })}
+              </span>
+            ) : null
           )}
+          <div className="ml-auto flex shrink-0 items-center gap-2.5">
+            <span className="tabular-nums">
+              {t("tasks.summary.overall", { progress: overallProgress.toFixed(0) })}
+            </span>
+            <Progress
+              value={overallProgress}
+              className="w-28"
+              aria-label={t("tasks.summary.overall", { progress: overallProgress.toFixed(0) })}
+            />
+          </div>
+        </footer>
+      )}
+
+      {headerSlot && completedCount > 0 && createPortal(
+        <>
+          <Button variant="outline" onClick={clearCompletedFiles} style={noDragRegionStyle}>
+            <ListX data-icon="inline-start" />
+            {t("tasks.queue.clearCompleted")}
+          </Button>
         </>,
         headerSlot
       )}

@@ -143,7 +143,7 @@ export default function DefaultLayout() {
       />
       <Toaster
         position="bottom-right"
-        offset={{ bottom: "1.5rem", right: "1.5rem" }}
+        offset={{ bottom: "3.5rem", right: "1.5rem" }}
         richColors
       />
     </div>
