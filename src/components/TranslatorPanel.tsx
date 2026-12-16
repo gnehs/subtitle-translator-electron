@@ -64,12 +64,14 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import {
   AlertCircle,
   ChevronDown,
+  ChevronRight,
   FileText,
   FolderOpen,
   ListX,
@@ -823,6 +825,12 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
     unavailableLabel: t("tasks.output.fontUnavailable"),
   };
 
+  const hasCustomAdvancedSettings =
+    outputDirectory.length > 0 ||
+    normalizedContextSize !== DEFAULT_CONTEXT_SIZE ||
+    (outputFormat.startsWith("ass-") &&
+      (assTranslationFont.length > 0 || assOriginalFont.length > 0));
+
   const modelHelp = !apiKey
     ? t("tasks.model.helpNoKey")
     : modelLoadStatus === "loading"
@@ -969,7 +977,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
       )}
 
       <Dialog open={addDialogOpen} onOpenChange={setAddDialogOpen}>
-        <DialogContent className="top-[calc(50%+1.5rem)] grid-rows-[auto_minmax(0,1fr)_auto] max-h-[min(760px,calc(100vh-6rem))] overflow-hidden sm:max-w-3xl">
+        <DialogContent className="top-[calc(50%+1.5rem)] grid-rows-[auto_minmax(0,1fr)_auto] max-h-[min(760px,calc(100vh-6rem))] overflow-hidden sm:max-w-4xl">
           <DialogHeader className="pr-10">
             <DialogTitle className="text-lg">{t("tasks.dialog.title")}</DialogTitle>
             <DialogDescription>{t("tasks.dialog.description")}</DialogDescription>
@@ -983,334 +991,365 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
             }}
           >
             <div className="flex flex-col gap-6 py-1">
-              {pendingFiles.length > 0 && (
-                <section className="flex flex-col gap-2" aria-labelledby="add-task-files-title">
-                  <h3 id="add-task-files-title" className="text-sm font-medium">
-                    {t("tasks.output.selectedFiles", { count: pendingFiles.length })}
+              <section className="flex flex-col gap-3" aria-labelledby="add-task-files-title">
+                <div>
+                  <h3 id="add-task-files-title" className="text-base font-semibold">
+                    {t("tasks.dialog.filesSection")}
                   </h3>
-                  <ul className="flex max-h-32 flex-col overflow-y-auto rounded-lg border bg-muted/30 py-1 text-sm">
+                  <p className="text-sm text-muted-foreground">
+                    {t("tasks.output.selectedFiles", { count: pendingFiles.length })}
+                  </p>
+                </div>
+                {pendingFiles.length > 0 && (
+                  <ul className="max-h-36 divide-y overflow-y-auto rounded-lg border text-sm">
                     {pendingFiles.map((file) => (
-                      <li key={file.path} className="flex min-w-0 items-center gap-2 px-3 py-1" title={file.path}>
+                      <li key={file.path} className="flex min-w-0 items-center gap-2.5 px-3 py-2" title={file.path}>
                         <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                         <span className="truncate">{file.name}</span>
                       </li>
                     ))}
                   </ul>
-                </section>
-              )}
-              {mode === "adaptive" && adaptiveUnsupportedPendingNames.length > 0 && (
-                <aside className="flex flex-col gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm" role="alert">
-                  <div className="flex items-center gap-2 font-medium text-destructive">
-                    <AlertCircle className="size-4" aria-hidden="true" />
-                    {t("tasks.mode.unsupportedFiles")}
-                  </div>
-                  <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-                    {adaptiveUnsupportedPendingNames.map((fileName) => (
-                      <li key={fileName} className="truncate" title={fileName}>{fileName}</li>
-                    ))}
-                  </ul>
-                  <p className="text-muted-foreground">{t("tasks.mode.adaptiveFileNotice")}</p>
-                </aside>
-              )}
-              <FieldGroup className="grid gap-x-6 gap-y-5 md:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="task-language">{t("tasks.language.label")}</FieldLabel>
-                  <Input
-                    id="task-language"
-                    value={lang}
-                    onChange={(event) => setLang(event.target.value)}
-                    placeholder={t("tasks.language.placeholder")}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="task-model">{t("tasks.model.label")}</FieldLabel>
-                  <Popover
-                    modal
-                    open={modelPickerOpen}
-                    onOpenChange={handleModelPickerChange}
-                  >
-                    <PopoverTrigger asChild>
-                      <Button
-                        id="task-model"
-                        type="button"
-                        variant="outline"
-                        className="w-full justify-between font-normal"
-                        autoFocus
-                      >
-                        <span className={cn("truncate", !taskModel && "text-muted-foreground")}>
-                          {taskModel || t("tasks.model.choose")}
-                        </span>
-                        <ChevronDown className="shrink-0 text-muted-foreground" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      align="start"
-                      className="w-[var(--radix-popover-trigger-width)] min-w-72 p-0"
-                    >
-                      <Command shouldFilter={false}>
-                        <CommandInput
-                          autoFocus
-                          value={modelSearch}
-                          onValueChange={setModelSearch}
-                          onKeyDown={(event) => {
-                            if (
-                              event.key === "Enter" &&
-                              hasCustomModelOption &&
-                              filteredModels.length === 0
-                            ) {
-                              event.preventDefault();
-                              selectModel(customModelValue);
-                            }
-                          }}
-                          placeholder={t("tasks.model.search")}
-                          aria-label={t("tasks.model.search")}
-                        />
-                        <CommandList>
-                          {modelLoadStatus === "loading" && (
-                            <div className="flex items-center gap-2 px-3 py-4 text-sm text-muted-foreground">
-                              <LoaderCircle className="animate-spin" />
-                              {t("tasks.model.loading")}
-                            </div>
-                          )}
-                          {modelLoadStatus === "error" && (
-                            <div className="px-3 py-3 text-sm text-destructive" role="alert">
-                              {t("tasks.model.loadError", { error: modelLoadError })}
-                            </div>
-                          )}
-                          {hasCustomModelOption && (
-                            <CommandGroup heading={t("tasks.model.custom")}>
-                              <CommandItem
-                                value={`custom:${customModelValue}`}
-                                onSelect={() => selectModel(customModelValue)}
-                              >
-                                <Plus />
-                                <span className="min-w-0 truncate">
-                                  {t("tasks.model.useCustom", { model: customModelValue })}
-                                </span>
-                              </CommandItem>
-                            </CommandGroup>
-                          )}
-                          {filteredModels.length > 0 && (
-                            <CommandGroup heading={t("tasks.model.available")}>
-                              {filteredModels.map((modelInfo) => (
-                                <CommandItem
-                                  key={modelInfo.id}
-                                  value={modelInfo.id}
-                                  onSelect={() => selectModel(modelInfo.id)}
-                                >
-                                  <span className="min-w-0 flex-1 truncate">
-                                    {modelInfo.id}
-                                  </span>
-                                  {modelInfo.ownedBy && (
-                                    <CommandShortcut>{modelInfo.ownedBy}</CommandShortcut>
-                                  )}
-                                </CommandItem>
-                              ))}
-                            </CommandGroup>
-                          )}
-                          {modelLoadStatus !== "loading" &&
-                            modelLoadStatus !== "error" &&
-                            filteredModels.length === 0 &&
-                            !hasCustomModelOption && (
-                              <CommandEmpty>
-                                {modelSearch.trim()
-                                  ? t("tasks.model.noMatch")
-                                  : apiKey
-                                    ? t("tasks.model.noneAvailable")
-                                    : t("tasks.model.apiKeyRequired")}
-                              </CommandEmpty>
-                            )}
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                  {modelHelp && (
-                    <FieldDescription className={cn(modelLoadStatus === "error" && "text-destructive")}>
-                      {modelHelp}
-                    </FieldDescription>
-                  )}
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="task-translation-mode">{t("tasks.mode.label")}</FieldLabel>
-                  <Select
-                    value={mode}
-                    onValueChange={(value) => setMode(value as TranslationMode)}
-                  >
-                    <SelectTrigger id="task-translation-mode" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {translationModes.map((translationMode) => (
-                          <SelectItem key={translationMode} value={translationMode}>
-                            {t(`tasks.mode.${translationMode}`)}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                  <FieldDescription>
-                    {mode === "adaptive"
-                      ? t("tasks.mode.adaptiveDescription")
-                      : t("tasks.mode.strictDescription")}
-                  </FieldDescription>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="task-output-format">
-                    {t("tasks.output.label")}
-                  </FieldLabel>
-                  <Select
-                    value={outputFormat}
-                    onValueChange={(value) => {
-                      const nextFormat = value as SubtitleOutputFormat;
-                      if (mode === "adaptive") setAdaptiveOutputFormat(nextFormat);
-                      else setStrictOutputFormat(nextFormat);
-                    }}
-                  >
-                    <SelectTrigger id="task-output-format" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectLabel>SRT</SelectLabel>
-                        <SelectItem value="srt-translation">
-                          {t("tasks.output.srtTranslation")}
-                        </SelectItem>
-                        {mode === "strict" && (
-                          <>
-                            <SelectItem value="srt-bilingual">
-                              {t("tasks.output.srtBilingual")}
-                            </SelectItem>
-                            <SelectItem value="srt-original-translation">
-                              {t("tasks.output.srtOriginalTranslation")}
-                            </SelectItem>
-                          </>
-                        )}
-                      </SelectGroup>
-                      <SelectSeparator />
-                      <SelectGroup>
-                        <SelectLabel>ASS</SelectLabel>
-                        <SelectItem value="ass-bilingual">
-                          {t("tasks.output.assBilingual")}
-                        </SelectItem>
-                        {mode === "strict" && (
-                          <SelectItem value="ass-original-translation">
-                            {t("tasks.output.assOriginalTranslation")}
-                          </SelectItem>
-                        )}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                  {mode === "adaptive" && (
-                    <FieldDescription>{t("tasks.output.adaptiveLocked")}</FieldDescription>
-                  )}
-                </Field>
-                {mode === "adaptive" && (
-                  <aside className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 md:col-span-2 dark:text-amber-200">
-                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    <p>{t("tasks.mode.adaptiveOutputNotice")}</p>
+                )}
+                {mode === "adaptive" && adaptiveUnsupportedPendingNames.length > 0 && (
+                  <aside className="flex flex-col gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm" role="alert">
+                    <div className="flex items-center gap-2 font-medium text-destructive">
+                      <AlertCircle className="size-4" aria-hidden="true" />
+                      {t("tasks.mode.unsupportedFiles")}
+                    </div>
+                    <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                      {adaptiveUnsupportedPendingNames.map((fileName) => (
+                        <li key={fileName} className="truncate" title={fileName}>{fileName}</li>
+                      ))}
+                    </ul>
+                    <p className="text-muted-foreground">{t("tasks.mode.adaptiveFileNotice")}</p>
                   </aside>
                 )}
-                {outputFormat.startsWith("ass-") && (
-                  <>
-                    <Field>
-                      <FieldLabel htmlFor="task-ass-translation-font">
-                        {t("tasks.output.translationFont")}
-                      </FieldLabel>
-                      <FontPicker
-                        id="task-ass-translation-font"
-                        value={assTranslationFont}
-                        onValueChange={setAssTranslationFont}
-                        {...fontPickerLabels}
-                      />
-                      <FieldDescription>
-                        {t("tasks.output.translationFontDescription")}
-                      </FieldDescription>
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="task-ass-original-font">
-                        {t("tasks.output.originalFont")}
-                      </FieldLabel>
-                      <FontPicker
-                        id="task-ass-original-font"
-                        value={assOriginalFont}
-                        onValueChange={setAssOriginalFont}
-                        {...fontPickerLabels}
-                      />
-                      <FieldDescription>
-                        {t("tasks.output.originalFontDescription")}
-                      </FieldDescription>
-                    </Field>
-                  </>
-                )}
-                <Field className="md:col-span-2">
-                  <FieldLabel htmlFor="task-output-directory">{t("tasks.output.directory")}</FieldLabel>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      id="task-output-directory"
-                      type="button"
-                      variant="outline"
-                      className="min-w-0 flex-1 justify-start font-normal"
-                      onClick={() => void chooseOutputDirectory()}
-                      disabled={isChoosingOutputDirectory}
-                      title={outputDirectory || t("tasks.output.directoryFallback")}
-                    >
-                      <FolderOpen data-icon="inline-start" className="text-muted-foreground" />
-                      <span className={cn("truncate", !outputDirectory && "text-muted-foreground")}>
-                        {isChoosingOutputDirectory
-                          ? t("tasks.output.selecting")
-                          : outputDirectory || t("tasks.output.directoryFallback")}
-                      </span>
-                    </Button>
-                    {outputDirectory && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setOutputDirectory("")}
-                        aria-label={t("tasks.output.directoryReset")}
-                        title={t("tasks.output.directoryReset")}
-                      >
-                        <X />
-                      </Button>
-                    )}
-                  </div>
-                </Field>
-              </FieldGroup>
+              </section>
               <Separator />
-              <FieldGroup className="grid gap-x-6 gap-y-5 md:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="task-additional">{t("tasks.additional.label")}</FieldLabel>
-                  <Textarea
-                    id="task-additional"
-                    value={additional}
-                    onChange={(event) => setAdditional(event.target.value)}
-                    placeholder={t("tasks.additional.placeholder")}
-                    className="min-h-20 resize-none"
+              <div className="grid gap-8 md:grid-cols-2 md:gap-0 md:divide-x">
+                <section className="flex flex-col gap-4 md:pr-6" aria-labelledby="add-task-translation-title">
+                  <h3 id="add-task-translation-title" className="text-base font-semibold">
+                    {t("tasks.dialog.translationSection")}
+                  </h3>
+                  <FieldGroup className="gap-5">
+                    <Field>
+                      <FieldLabel htmlFor="task-language">{t("tasks.language.label")}</FieldLabel>
+                      <Input
+                        id="task-language"
+                        value={lang}
+                        onChange={(event) => setLang(event.target.value)}
+                        placeholder={t("tasks.language.placeholder")}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="task-model">{t("tasks.model.label")}</FieldLabel>
+                      <Popover
+                        modal
+                        open={modelPickerOpen}
+                        onOpenChange={handleModelPickerChange}
+                      >
+                        <PopoverTrigger asChild>
+                          <Button
+                            id="task-model"
+                            type="button"
+                            variant="outline"
+                            className="w-full justify-between font-normal"
+                            autoFocus
+                          >
+                            <span className={cn("truncate", !taskModel && "text-muted-foreground")}>
+                              {taskModel || t("tasks.model.choose")}
+                            </span>
+                            <ChevronDown className="shrink-0 text-muted-foreground" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent
+                          align="start"
+                          className="w-[var(--radix-popover-trigger-width)] min-w-72 p-0"
+                        >
+                          <Command shouldFilter={false}>
+                            <CommandInput
+                              autoFocus
+                              value={modelSearch}
+                              onValueChange={setModelSearch}
+                              onKeyDown={(event) => {
+                                if (
+                                  event.key === "Enter" &&
+                                  hasCustomModelOption &&
+                                  filteredModels.length === 0
+                                ) {
+                                  event.preventDefault();
+                                  selectModel(customModelValue);
+                                }
+                              }}
+                              placeholder={t("tasks.model.search")}
+                              aria-label={t("tasks.model.search")}
+                            />
+                            <CommandList>
+                              {modelLoadStatus === "loading" && (
+                                <div className="flex items-center gap-2 px-3 py-4 text-sm text-muted-foreground">
+                                  <LoaderCircle className="animate-spin" />
+                                  {t("tasks.model.loading")}
+                                </div>
+                              )}
+                              {modelLoadStatus === "error" && (
+                                <div className="px-3 py-3 text-sm text-destructive" role="alert">
+                                  {t("tasks.model.loadError", { error: modelLoadError })}
+                                </div>
+                              )}
+                              {hasCustomModelOption && (
+                                <CommandGroup heading={t("tasks.model.custom")}>
+                                  <CommandItem
+                                    value={`custom:${customModelValue}`}
+                                    onSelect={() => selectModel(customModelValue)}
+                                  >
+                                    <Plus />
+                                    <span className="min-w-0 truncate">
+                                      {t("tasks.model.useCustom", { model: customModelValue })}
+                                    </span>
+                                  </CommandItem>
+                                </CommandGroup>
+                              )}
+                              {filteredModels.length > 0 && (
+                                <CommandGroup heading={t("tasks.model.available")}>
+                                  {filteredModels.map((modelInfo) => (
+                                    <CommandItem
+                                      key={modelInfo.id}
+                                      value={modelInfo.id}
+                                      onSelect={() => selectModel(modelInfo.id)}
+                                    >
+                                      <span className="min-w-0 flex-1 truncate">
+                                        {modelInfo.id}
+                                      </span>
+                                      {modelInfo.ownedBy && (
+                                        <CommandShortcut>{modelInfo.ownedBy}</CommandShortcut>
+                                      )}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              )}
+                              {modelLoadStatus !== "loading" &&
+                                modelLoadStatus !== "error" &&
+                                filteredModels.length === 0 &&
+                                !hasCustomModelOption && (
+                                  <CommandEmpty>
+                                    {modelSearch.trim()
+                                      ? t("tasks.model.noMatch")
+                                      : apiKey
+                                        ? t("tasks.model.noneAvailable")
+                                        : t("tasks.model.apiKeyRequired")}
+                                  </CommandEmpty>
+                                )}
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                      {modelHelp && (
+                        <FieldDescription className={cn(modelLoadStatus === "error" && "text-destructive")}>
+                          {modelHelp}
+                        </FieldDescription>
+                      )}
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="task-additional">{t("tasks.additional.label")}</FieldLabel>
+                      <Textarea
+                        id="task-additional"
+                        value={additional}
+                        onChange={(event) => setAdditional(event.target.value)}
+                        placeholder={t("tasks.additional.placeholder")}
+                        className="min-h-20 resize-none"
+                      />
+                    </Field>
+                  </FieldGroup>
+                </section>
+                <section className="flex flex-col gap-4 md:pl-6" aria-labelledby="add-task-output-title">
+                  <h3 id="add-task-output-title" className="text-base font-semibold">
+                    {t("tasks.dialog.outputSection")}
+                  </h3>
+                  <FieldGroup className="gap-5">
+                    <Field>
+                      <FieldLabel htmlFor="task-translation-mode">{t("tasks.mode.label")}</FieldLabel>
+                      <Select
+                        value={mode}
+                        onValueChange={(value) => setMode(value as TranslationMode)}
+                      >
+                        <SelectTrigger id="task-translation-mode" className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {translationModes.map((translationMode) => (
+                              <SelectItem key={translationMode} value={translationMode}>
+                                {t(`tasks.mode.${translationMode}`)}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                      <FieldDescription>
+                        {mode === "adaptive"
+                          ? t("tasks.mode.adaptiveDescription")
+                          : t("tasks.mode.strictDescription")}
+                      </FieldDescription>
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="task-output-format">
+                        {t("tasks.output.label")}
+                      </FieldLabel>
+                      <Select
+                        value={outputFormat}
+                        onValueChange={(value) => {
+                          const nextFormat = value as SubtitleOutputFormat;
+                          if (mode === "adaptive") setAdaptiveOutputFormat(nextFormat);
+                          else setStrictOutputFormat(nextFormat);
+                        }}
+                      >
+                        <SelectTrigger id="task-output-format" className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            <SelectLabel>SRT</SelectLabel>
+                            <SelectItem value="srt-translation">
+                              {t("tasks.output.srtTranslation")}
+                            </SelectItem>
+                            {mode === "strict" && (
+                              <>
+                                <SelectItem value="srt-bilingual">
+                                  {t("tasks.output.srtBilingual")}
+                                </SelectItem>
+                                <SelectItem value="srt-original-translation">
+                                  {t("tasks.output.srtOriginalTranslation")}
+                                </SelectItem>
+                              </>
+                            )}
+                          </SelectGroup>
+                          <SelectSeparator />
+                          <SelectGroup>
+                            <SelectLabel>ASS</SelectLabel>
+                            <SelectItem value="ass-bilingual">
+                              {t("tasks.output.assBilingual")}
+                            </SelectItem>
+                            {mode === "strict" && (
+                              <SelectItem value="ass-original-translation">
+                                {t("tasks.output.assOriginalTranslation")}
+                              </SelectItem>
+                            )}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                      {mode === "adaptive" && (
+                        <FieldDescription>{t("tasks.output.adaptiveLocked")}</FieldDescription>
+                      )}
+                    </Field>
+                    {mode === "adaptive" && (
+                      <aside className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
+                        <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        <p>{t("tasks.mode.adaptiveOutputNotice")}</p>
+                      </aside>
+                    )}
+                  </FieldGroup>
+                </section>
+              </div>
+              <Separator />
+              <details className="group">
+                <summary className="-mx-2 flex cursor-pointer list-none items-center gap-2 rounded-md px-2 py-1 select-none hover:bg-muted/50 [&::-webkit-details-marker]:hidden">
+                  <h3 className="text-base font-semibold">{t("tasks.dialog.advanced")}</h3>
+                  {hasCustomAdvancedSettings && (
+                    <Badge variant="secondary">{t("tasks.dialog.advancedCustomized")}</Badge>
+                  )}
+                  <ChevronRight
+                    className="ml-auto size-4 text-muted-foreground transition-transform group-open:rotate-90"
+                    aria-hidden="true"
                   />
-                  <FieldDescription>{t("tasks.additional.description")}</FieldDescription>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="task-context-size">{t("tasks.context.label")}</FieldLabel>
-                  <Input
-                    id="task-context-size"
-                    type="number"
-                    min="0"
-                    max={MAX_CONTEXT_SIZE}
-                    step="1"
-                    inputMode="numeric"
-                    value={normalizedContextSize}
-                    onChange={(event) => {
-                      const nextValue = Number(event.target.value);
-                      if (!Number.isFinite(nextValue)) return;
-                      setContextSize(
-                        Math.min(MAX_CONTEXT_SIZE, Math.max(0, Math.round(nextValue)))
-                      );
-                    }}
-                  />
-                  <FieldDescription>{t("tasks.context.description")}</FieldDescription>
-                </Field>
-              </FieldGroup>
+                </summary>
+                <FieldGroup className="mt-4 grid gap-x-12 gap-y-5 md:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="task-output-directory">{t("tasks.output.directory")}</FieldLabel>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        id="task-output-directory"
+                        type="button"
+                        variant="outline"
+                        className="min-w-0 flex-1 justify-start font-normal"
+                        onClick={() => void chooseOutputDirectory()}
+                        disabled={isChoosingOutputDirectory}
+                        title={outputDirectory || t("tasks.output.directoryFallback")}
+                      >
+                        <FolderOpen data-icon="inline-start" className="text-muted-foreground" />
+                        <span className={cn("truncate", !outputDirectory && "text-muted-foreground")}>
+                          {isChoosingOutputDirectory
+                            ? t("tasks.output.selecting")
+                            : outputDirectory || t("tasks.output.directoryFallback")}
+                        </span>
+                      </Button>
+                      {outputDirectory && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setOutputDirectory("")}
+                          aria-label={t("tasks.output.directoryReset")}
+                          title={t("tasks.output.directoryReset")}
+                        >
+                          <X />
+                        </Button>
+                      )}
+                    </div>
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="task-context-size">{t("tasks.context.label")}</FieldLabel>
+                    <Input
+                      id="task-context-size"
+                      type="number"
+                      min="0"
+                      max={MAX_CONTEXT_SIZE}
+                      step="1"
+                      inputMode="numeric"
+                      value={normalizedContextSize}
+                      onChange={(event) => {
+                        const nextValue = Number(event.target.value);
+                        if (!Number.isFinite(nextValue)) return;
+                        setContextSize(
+                          Math.min(MAX_CONTEXT_SIZE, Math.max(0, Math.round(nextValue)))
+                        );
+                      }}
+                    />
+                    <FieldDescription>{t("tasks.context.description")}</FieldDescription>
+                  </Field>
+                  {outputFormat.startsWith("ass-") && (
+                    <>
+                      <Field>
+                        <FieldLabel htmlFor="task-ass-translation-font">
+                          {t("tasks.output.translationFont")}
+                        </FieldLabel>
+                        <FontPicker
+                          id="task-ass-translation-font"
+                          value={assTranslationFont}
+                          onValueChange={setAssTranslationFont}
+                          {...fontPickerLabels}
+                        />
+                        <FieldDescription>
+                          {t("tasks.output.translationFontDescription")}
+                        </FieldDescription>
+                      </Field>
+                      <Field>
+                        <FieldLabel htmlFor="task-ass-original-font">
+                          {t("tasks.output.originalFont")}
+                        </FieldLabel>
+                        <FontPicker
+                          id="task-ass-original-font"
+                          value={assOriginalFont}
+                          onValueChange={setAssOriginalFont}
+                          {...fontPickerLabels}
+                        />
+                        <FieldDescription>
+                          {t("tasks.output.originalFontDescription")}
+                        </FieldDescription>
+                      </Field>
+                    </>
+                  )}
+                </FieldGroup>
+              </details>
             </div>
           </form>
           <DialogFooter>

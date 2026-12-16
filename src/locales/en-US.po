@@ -1164,11 +1164,6 @@ msgid "error.invalidCheckpoint"
 msgstr "The translation checkpoint JSON is invalid."
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:231
-msgid "tasks.additional.description"
-msgstr "These notes apply to this batch."
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:110
 msgid "settings.translation.description"
 msgstr "These options apply to newly added tasks."
@@ -1492,3 +1487,28 @@ msgstr "{count} waiting"
 #: src/i18n-messages.ts
 msgid "tasks.summary.overall"
 msgstr "Overall {progress}%"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.advanced"
+msgstr "Advanced settings"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.advancedCustomized"
+msgstr "Customized"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.filesSection"
+msgstr "Files"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.translationSection"
+msgstr "Translation"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.outputSection"
+msgstr "Output"

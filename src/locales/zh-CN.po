@@ -1164,11 +1164,6 @@ msgid "error.invalidCheckpoint"
 msgstr "翻译暂存 JSON 无效。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:231
-msgid "tasks.additional.description"
-msgstr "这段提示会套用到本批任务。"
-
-#. js-lingui-explicit-id
 #: src/i18n-messages.ts:110
 msgid "settings.translation.description"
 msgstr "这些选项会套用到之后新增的任务。"
@@ -1492,3 +1487,28 @@ msgstr "{count} 个等待中"
 #: src/i18n-messages.ts
 msgid "tasks.summary.overall"
 msgstr "整体进度 {progress}%"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.advanced"
+msgstr "高级设置"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.advancedCustomized"
+msgstr "已自定义"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.filesSection"
+msgstr "文件"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.translationSection"
+msgstr "翻译"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts
+msgid "tasks.dialog.outputSection"
+msgstr "输出"
