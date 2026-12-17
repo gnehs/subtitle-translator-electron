@@ -3,7 +3,7 @@ import assParser from "ass-parser";
 import assStringify from "ass-stringify";
 import { generateText, NoObjectGeneratedError, Output, streamText } from "ai";
 import { createChatProvider } from "./ai-provider.ts";
-import { translationErrorCodes } from "../../shared/translation-error-codes.ts";
+import { translationErrorCodes } from "../shared/translation-error-codes.ts";
 import type { RequestRateLimiter } from "./request-rate-limiter.ts";
 import { compactRepetitiveSubtitleText } from "./subtitle-chunks.ts";
 import { sampleSubtitlesForAnalysis } from "./subtitle-sampling.ts";

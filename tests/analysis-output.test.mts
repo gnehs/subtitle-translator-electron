@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   formatSubtitleAnalysis,
   subtitleAnalysisSchema,
-} from "../electron/main/utils/analysis-output.ts";
+} from "../backend/utils/analysis-output.ts";
 
 test("validates and deterministically formats subtitle analysis", () => {
   const analysis = subtitleAnalysisSchema.parse({

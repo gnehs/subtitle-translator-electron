@@ -9,9 +9,9 @@ import {
   listModels,
   requestTranslationCancel,
   translateBatch,
-} from "../../electron/main/api";
-import { hostPlatform, readTextFile } from "../../electron/main/platform/host";
-import { setClientVersion } from "../../electron/main/utils/ai-provider";
+} from "../../backend/api";
+import { hostPlatform, readTextFile } from "../../backend/platform/host";
+import { setClientVersion } from "../../backend/utils/ai-provider";
 import type { BatchProgress, DesktopAPI, FileDragDropEvent } from "@/types/desktop-api";
 import { installApplicationMenu } from "./app-menu";
 

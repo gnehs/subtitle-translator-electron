@@ -8,7 +8,7 @@ export interface AvailableModel {
   ownedBy?: string;
 }
 
-export { translationErrorCodes } from "../../electron/shared/translation-error-codes";
+export { translationErrorCodes } from "../../backend/shared/translation-error-codes";
 
 export const translationConcurrencyOptions = [1, 2, 5, 10] as const;
 export type TranslationConcurrency = (typeof translationConcurrencyOptions)[number];
@@ -44,8 +44,8 @@ export {
   normalizeSubtitleOutputFormats,
   subtitleOutputFormats,
   type SubtitleOutputFormat,
-} from "../../electron/shared/subtitle-output-formats";
-import type { SubtitleOutputFormat } from "../../electron/shared/subtitle-output-formats";
+} from "../../backend/shared/subtitle-output-formats";
+import type { SubtitleOutputFormat } from "../../backend/shared/subtitle-output-formats";
 
 export type TranslationStatus =
   | "pending"

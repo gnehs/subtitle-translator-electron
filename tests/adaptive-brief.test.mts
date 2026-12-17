@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { selectBriefForScene } from "../electron/main/utils/adaptive/brief.ts";
-import type { TranslationBrief } from "../electron/main/utils/adaptive/types.ts";
+import { selectBriefForScene } from "../backend/utils/adaptive/brief.ts";
+import type { TranslationBrief } from "../backend/utils/adaptive/types.ts";
 
 const brief: TranslationBrief = {
   summary: "A detective questions a witness in a district attorney's office.",

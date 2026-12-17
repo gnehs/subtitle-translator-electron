@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { RequestRateLimiter } from "../electron/main/utils/request-rate-limiter.ts";
+import { RequestRateLimiter } from "../backend/utils/request-rate-limiter.ts";
 
 test("cancels a request waiting behind another limiter turn", async () => {
   const limiter = new RequestRateLimiter({

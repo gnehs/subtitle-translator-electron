@@ -1,7 +1,7 @@
 import type {
   AdaptiveSubtitleCuePreview,
   SubtitleCuePreview,
-} from "../../../src/types/desktop-api";
+} from "../../src/types/desktop-api";
 import type { ParsedSubtitle, SubtitleCue } from "./translate.ts";
 import { renderAdaptiveSrt } from "./adaptive/renderer.ts";
 import type {

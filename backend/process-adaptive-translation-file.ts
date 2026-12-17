@@ -11,14 +11,14 @@ import type {
   StageUsage,
   TranslationParams,
   TranslationUsageSummary,
-} from "../../src/types/desktop-api.ts";
+} from "../src/types/desktop-api.ts";
 import {
   getSubtitleCues,
   parseSubtitle,
   type ParsedSubtitle,
 } from "./utils/translate.ts";
 import { RequestRateLimiter } from "./utils/request-rate-limiter.ts";
-import { translationErrorCodes } from "../shared/translation-error-codes.ts";
+import { translationErrorCodes } from "./shared/translation-error-codes.ts";
 import {
   backupAdaptiveCheckpoint,
   canReuseAdaptiveCheckpoint,

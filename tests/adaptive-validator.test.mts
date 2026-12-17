@@ -4,7 +4,7 @@ import {
   materializeAdaptiveDraft,
   validateAdaptiveDraft,
   validateAdaptiveDraftPartition,
-} from "../electron/main/utils/adaptive/validator.ts";
+} from "../backend/utils/adaptive/validator.ts";
 
 function cue(index: number, text: string, modelText = text) {
   return {

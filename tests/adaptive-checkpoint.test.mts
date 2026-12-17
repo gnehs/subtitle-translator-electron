@@ -17,7 +17,7 @@ import {
   parseAdaptiveCheckpoint,
   serializeAdaptiveCheckpoint,
   stripAdaptiveTranslations,
-} from "../electron/main/utils/adaptive/checkpoint.ts";
+} from "../backend/utils/adaptive/checkpoint.ts";
 
 const semanticFingerprint = createAdaptiveSemanticFingerprint({
   pipelineVersion: ADAPTIVE_PIPELINE_VERSION,

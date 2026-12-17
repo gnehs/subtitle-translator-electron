@@ -4,8 +4,8 @@ import {
   createAdaptiveSubtitlePreview,
   createSubtitlePreview,
   getTranslatedPreviewText,
-} from "../electron/main/utils/subtitle-preview.ts";
-import type { SubtitleCue } from "../electron/main/utils/translate.ts";
+} from "../backend/utils/subtitle-preview.ts";
+import type { SubtitleCue } from "../backend/utils/translate.ts";
 
 function cue(text: string, translatedText?: string): SubtitleCue {
   return {

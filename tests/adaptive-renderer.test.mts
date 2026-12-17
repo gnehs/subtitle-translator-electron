@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { renderAdaptiveSrt } from "../electron/main/utils/adaptive/renderer.ts";
+import { renderAdaptiveSrt } from "../backend/utils/adaptive/renderer.ts";
 
 function sourceCue(text: string, start: number, end: number) {
   return {

@@ -4,7 +4,7 @@ import assParser from "ass-parser";
 import {
   renderAdaptiveAss,
   type AdaptiveAssEvent,
-} from "../electron/main/utils/adaptive/ass-renderer.ts";
+} from "../backend/utils/adaptive/ass-renderer.ts";
 
 function sourceCue(text: string, start: number, end: number) {
   return { type: "cue" as const, data: { text, start, end } };

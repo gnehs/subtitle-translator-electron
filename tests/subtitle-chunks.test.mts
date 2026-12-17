@@ -4,7 +4,7 @@ import {
   compactRepetitiveSubtitleText,
   isSubtitleCueComplete,
   splitIntoChunk,
-} from "../electron/main/utils/subtitle-chunks.ts";
+} from "../backend/utils/subtitle-chunks.ts";
 
 const cue = (text: string, translatedText?: string) => ({
   data: {

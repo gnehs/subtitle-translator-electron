@@ -1,4 +1,4 @@
-import { translationErrorCodes } from "../../../shared/translation-error-codes.ts";
+import { translationErrorCodes } from "../../shared/translation-error-codes.ts";
 import {
   adaptiveSubtitleOutputFormats,
   type SubtitleOutputFormat,
@@ -17,7 +17,7 @@ export interface AdaptiveInputValidationInput {
 /**
  * Return a stable product error code when an input cannot enter the Adaptive
  * pipeline. This helper deliberately only inspects already parsed metadata;
- * file I/O and full checkpoint schema validation remain in the main process.
+ * file I/O and full checkpoint schema validation remain in `api.ts`.
  */
 export function getAdaptiveInputValidationError({
   extension,

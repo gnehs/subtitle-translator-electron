@@ -5,8 +5,8 @@
     "noEmit": true
   },
   "include": [
-    "electron/**/*.ts",
-    "electron/**/*.d.ts",
+    "backend/**/*.ts",
+    "backend/**/*.d.ts",
     "shared/**/*.ts",
     "types/**/*.d.ts",
     "src/types/desktop-api.ts",

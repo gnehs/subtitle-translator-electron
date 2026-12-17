@@ -6,8 +6,8 @@ import {
   createAiSdkTranslationBriefClient,
   generateTranslationBrief,
   type BriefGenerateRequest,
-} from "../electron/main/utils/adaptive/brief-client.ts";
-import type { TranslationBrief } from "../electron/main/utils/adaptive/types.ts";
+} from "../backend/utils/adaptive/brief-client.ts";
+import type { TranslationBrief } from "../backend/utils/adaptive/types.ts";
 
 const validBrief: TranslationBrief = {
   summary: "A detective questions a witness. The case turns personal.",

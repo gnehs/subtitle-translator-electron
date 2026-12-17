@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createSceneWorkspace } from "../electron/main/utils/adaptive/workspace.ts";
+import { createSceneWorkspace } from "../backend/utils/adaptive/workspace.ts";
 import { sceneOf, sourceCues } from "./helpers/adaptive-scene-fixture.mts";
 
 const threeCueScene = () =>

@@ -1,4 +1,4 @@
-import { translationErrorCodes } from "../../../shared/translation-error-codes.ts";
+import { translationErrorCodes } from "../../shared/translation-error-codes.ts";
 import { createAdaptiveAgentSession } from "./agent-tools.ts";
 import { createAdaptiveFileIndex, type AdaptiveFileIndex } from "./file-index.ts";
 import type {

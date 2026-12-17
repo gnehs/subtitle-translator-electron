@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { processAdaptiveScenes } from "../electron/main/utils/adaptive/pipeline.ts";
-import type { AdaptiveSceneTranslationResult } from "../electron/main/utils/adaptive/translator.ts";
+import { processAdaptiveScenes } from "../backend/utils/adaptive/pipeline.ts";
+import type { AdaptiveSceneTranslationResult } from "../backend/utils/adaptive/translator.ts";
 import type {
   AdaptiveScene,
   StageUsage,
-} from "../electron/main/utils/adaptive/types.ts";
+} from "../backend/utils/adaptive/types.ts";
 
 function scene(index: number): AdaptiveScene {
   return {

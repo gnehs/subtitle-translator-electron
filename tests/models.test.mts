@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fetchAvailableModels } from "../electron/main/utils/models.ts";
+import { fetchAvailableModels } from "../backend/utils/models.ts";
 
 function mockModelList(t: test.TestContext, data: unknown[]) {
   t.mock.method(globalThis, "fetch", async () =>

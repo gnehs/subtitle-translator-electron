@@ -9,7 +9,7 @@ import {
   getSubtitleOutputFileSuffix,
   millisecondsToAssTimestamp,
   subtitleTimestampToMilliseconds,
-} from "../electron/main/utils/subtitle-output.ts";
+} from "../backend/utils/subtitle-output.ts";
 
 test("maps the selected output format to its file extension", () => {
   assert.equal(getSubtitleOutputExtension("srt-translation"), "srt");

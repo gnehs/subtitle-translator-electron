@@ -5,8 +5,8 @@ import {
   detectTextLayoutProfile,
   layoutAdaptiveBlock,
   wrapSubtitleText,
-} from "../electron/main/utils/adaptive/layout.ts";
-import type { AdaptiveSourceCue, TranslationBlock } from "../electron/main/utils/adaptive/types.ts";
+} from "../backend/utils/adaptive/layout.ts";
+import type { AdaptiveSourceCue, TranslationBlock } from "../backend/utils/adaptive/types.ts";
 
 function cue(index: number, text: string, startMs: number, endMs: number): AdaptiveSourceCue {
   return {

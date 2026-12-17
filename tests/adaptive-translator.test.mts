@@ -3,19 +3,19 @@ import test from "node:test";
 import {
   callAdaptiveAgentTool,
   type AdaptiveAgentSession,
-} from "../electron/main/utils/adaptive/agent-tools.ts";
+} from "../backend/utils/adaptive/agent-tools.ts";
 import type {
   AdaptiveAgentSessionInput,
   AdaptiveCallResult,
   AdaptiveModelClient,
   StageUsage,
-} from "../electron/main/utils/adaptive/model-client.ts";
+} from "../backend/utils/adaptive/model-client.ts";
 import {
   ADAPTIVE_AGENT_MAX_STEPS,
   AdaptiveStrictFallbackError,
   translateAdaptiveScene,
-} from "../electron/main/utils/adaptive/translator.ts";
-import { translationErrorCodes } from "../electron/shared/translation-error-codes.ts";
+} from "../backend/utils/adaptive/translator.ts";
+import { translationErrorCodes } from "../backend/shared/translation-error-codes.ts";
 import { sceneOf, sourceCues } from "./helpers/adaptive-scene-fixture.mts";
 
 const twoCueScene = () => sceneOf(sourceCues(["Source 1", "Source 2"]));

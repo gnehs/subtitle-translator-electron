@@ -5,7 +5,7 @@ import {
   protectSubtitleText,
   restoreProtectedTokens,
   validateProtectedTokens,
-} from "../electron/main/utils/adaptive/protected-tokens.ts";
+} from "../backend/utils/adaptive/protected-tokens.ts";
 
 test("protected subtitle tokens round-trip markup, breaks, URL, and email", () => {
   const source = "<i>Hello</i>\nhttps://example.test mail@example.test";

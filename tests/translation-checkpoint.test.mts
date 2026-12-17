@@ -7,7 +7,7 @@ import {
   getTranslationCheckpointResumeMetadata,
   hasMatchingCheckpointSource,
   hasMatchingTranslationConfig,
-} from "../electron/main/utils/translation-checkpoint.ts";
+} from "../backend/utils/translation-checkpoint.ts";
 
 const fingerprint = { size: 1_024, mtimeMs: 123_456.75 };
 

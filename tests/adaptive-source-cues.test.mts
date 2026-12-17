@@ -4,7 +4,7 @@ import {
   buildAdaptiveSourceCues,
   createAdaptiveModelCues,
   detectMultiSpeaker,
-} from "../electron/main/utils/adaptive/source-cues.ts";
+} from "../backend/utils/adaptive/source-cues.ts";
 
 test("source cues are immutable derived records with normalized timing", () => {
   const source = [

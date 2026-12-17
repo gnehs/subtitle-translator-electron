@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getAdaptiveInputValidationError,
-} from "../electron/main/utils/adaptive/input-validation.ts";
+} from "../backend/utils/adaptive/input-validation.ts";
 
 const validCheckpoint = {
   version: 3,

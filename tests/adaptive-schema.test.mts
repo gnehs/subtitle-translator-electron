@@ -5,7 +5,7 @@ import {
   createStrictFallbackOutputSchema,
   parseTranslationBrief,
   translationBriefSchema,
-} from "../electron/main/utils/adaptive/schema.ts";
+} from "../backend/utils/adaptive/schema.ts";
 
 test("adaptive draft schema accepts merge/split blocks and trims targets", () => {
   const draft = adaptiveSceneDraftSchema.parse({

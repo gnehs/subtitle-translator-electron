@@ -4,7 +4,7 @@ import {
   ADAPTIVE_FILE_READ_MAX_CUES,
   ADAPTIVE_FILE_SEARCH_MAX_HITS,
   createAdaptiveFileIndex,
-} from "../electron/main/utils/adaptive/file-index.ts";
+} from "../backend/utils/adaptive/file-index.ts";
 import { sourceCues } from "./helpers/adaptive-scene-fixture.mts";
 
 const cues = sourceCues(

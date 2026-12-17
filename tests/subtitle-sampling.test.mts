@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   sampleSubtitlesForAnalysis,
   shouldAnalyzeSubtitles,
-} from "../electron/main/utils/subtitle-sampling.ts";
+} from "../backend/utils/subtitle-sampling.ts";
 
 test("analyzes only when a sufficiently large subtitle has no cached analysis", () => {
   assert.equal(shouldAnalyzeSubtitles(undefined, 40, 40), true);

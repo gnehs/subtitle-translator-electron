@@ -1,4 +1,4 @@
-import type { SubtitleOutputFormat } from "../../shared/subtitle-output-formats.ts";
+import type { SubtitleOutputFormat } from "../shared/subtitle-output-formats.ts";
 
 export {
   adaptiveSubtitleOutputFormats,
@@ -6,7 +6,7 @@ export {
   normalizeSubtitleOutputFormats,
   subtitleOutputFormats,
   type SubtitleOutputFormat,
-} from "../../shared/subtitle-output-formats.ts";
+} from "../shared/subtitle-output-formats.ts";
 
 export interface SubtitleOutputTarget {
   format: SubtitleOutputFormat;

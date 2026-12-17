@@ -29,7 +29,7 @@
   "include": [
     "src",
     "src/types",
-    "electron/shared",
+    "backend/shared",
     "types",
     "postcss.config.js"
   ]

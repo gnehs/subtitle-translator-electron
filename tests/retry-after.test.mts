@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   getRetryAfterMsFromHeaders,
   MAX_RETRY_DELAY_MS,
-} from "../electron/main/utils/retry-after.ts";
+} from "../backend/utils/retry-after.ts";
 
 test("prefers the OpenAI millisecond retry header", () => {
   assert.equal(

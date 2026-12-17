@@ -11,7 +11,7 @@ import type {
   BatchProgress,
   BatchTranslationRequest,
   StageUsage,
-} from "../../src/types/desktop-api";
+} from "../src/types/desktop-api";
 import {
   analyzeSubtitlesForContext,
   createTranslationCacheDocument,
@@ -42,8 +42,8 @@ const DEFAULT_CONTEXT_SIZE = 5;
 /**
  * Parsed source/checkpoint data needed by the Strict file processor.
  *
- * The main process still owns input validation and checkpoint source matching;
- * this shape keeps the file workflow independent from the IPC handler while
+ * `api.ts` still owns input validation and checkpoint source matching;
+ * this shape keeps the file workflow independent from the batch handler while
  * preserving the existing resume data and checkpoint metadata.
  */
 export interface StrictTranslationInput {
@@ -117,8 +117,8 @@ async function removeTranslationCheckpoint(checkpointPath: string): Promise<void
 }
 
 /**
- * Execute one Strict translation file. The IPC handler remains responsible for
- * sender validation, request-level concurrency, path claims, and error
+ * Execute one Strict translation file. `translateBatch` in `api.ts` remains
+ * responsible for request validation, request-level concurrency, path claims, and error
  * reporting; this function owns the per-file translation/checkpoint workflow.
  */
 export async function processStrictTranslationFile(

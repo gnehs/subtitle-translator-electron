@@ -3,9 +3,9 @@ import test from "node:test";
 import {
   callAdaptiveAgentTool,
   createAdaptiveAgentSession,
-} from "../electron/main/utils/adaptive/agent-tools.ts";
-import { createAdaptiveFileIndex } from "../electron/main/utils/adaptive/file-index.ts";
-import { createSceneWorkspace } from "../electron/main/utils/adaptive/workspace.ts";
+} from "../backend/utils/adaptive/agent-tools.ts";
+import { createAdaptiveFileIndex } from "../backend/utils/adaptive/file-index.ts";
+import { createSceneWorkspace } from "../backend/utils/adaptive/workspace.ts";
 import { sceneOf, sourceCues } from "./helpers/adaptive-scene-fixture.mts";
 
 function session() {

@@ -40,6 +40,24 @@ Download the latest stable version from the
 [Releases](https://github.com/gnehs/subtitle-translator-electron/releases/latest)
 page
 
+## Development
+
+The app is built with [Tauri](https://tauri.app). The UI and the translation
+backend (`backend/`) are TypeScript and run in the system webview; `src-tauri/`
+holds the small Rust layer for file access, fonts, and windows.
+
+You need Node.js 24, pnpm, Rust, and the
+[Tauri prerequisites](https://tauri.app/start/prerequisites/) for your platform.
+
+```sh
+pnpm install
+pnpm dev          # run the app with hot reload
+pnpm run check    # type checks and unit tests
+pnpm test:rust    # Rust tests
+pnpm run pree2e && pnpm e2e   # UI tests in WebKit and Chromium
+pnpm tauri build  # build an installer for the current platform
+```
+
 ## Contributing
 
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.

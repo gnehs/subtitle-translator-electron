@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getErrorDetails } from "../electron/main/utils/error-details.ts";
+import { getErrorDetails } from "../backend/utils/error-details.ts";
 
 test("does not repeat the same top-level error message", () => {
   assert.equal(

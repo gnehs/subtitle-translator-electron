@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   isAllowedApiHost,
   parseAllowedApiHost,
-} from "../electron/main/utils/api-host.ts";
+} from "../backend/utils/api-host.ts";
 
 test("allows HTTPS and HTTP servers, local or remote", () => {
   assert.equal(isAllowedApiHost("https://api.openai.com/v1"), true);

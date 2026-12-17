@@ -1,5 +1,5 @@
 import { Menu, MenuItem, PredefinedMenuItem, Submenu } from "@tauri-apps/api/menu";
-import type { HostPlatform } from "../../electron/main/platform/host";
+import type { HostPlatform } from "../../backend/platform/host";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
 const menuLabels = {
@@ -35,8 +35,8 @@ const separator = () => PredefinedMenuItem.new({ item: "Separator" });
 
 /**
  * macOS gets the standard application, file, edit, view and window menus.
- * Windows and Linux keep only Help, because a webview window there cannot
- * hide its menu bar the way the Electron build did.
+ * Windows and Linux keep only Help, because a window menu bar there cannot be
+ * auto-hidden and the full menu would only add clutter.
  */
 export async function installApplicationMenu(locale: string, platform: HostPlatform): Promise<void> {
   const labels = menuLabels[isMenuLocale(locale) ? locale : "en-US"];

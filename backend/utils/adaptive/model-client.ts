@@ -6,7 +6,7 @@ import {
   type LanguageModelUsage,
   type ToolSet,
 } from "ai";
-import { translationErrorCodes } from "../../../shared/translation-error-codes.ts";
+import { translationErrorCodes } from "../../shared/translation-error-codes.ts";
 import { createChatProvider } from "../ai-provider.ts";
 import type { RequestRateLimiter } from "../request-rate-limiter.ts";
 import { TranslationOutputRepetitionGuard } from "../translation-output.ts";

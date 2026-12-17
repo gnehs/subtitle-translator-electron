@@ -5,7 +5,7 @@ import {
   formatAssBilingualStyledText,
   getSmallerAssFontSize,
   normalizeAssFontName,
-} from "../electron/main/utils/ass-bilingual.ts";
+} from "../backend/utils/ass-bilingual.ts";
 
 test("creates separate translation and smaller original styles", () => {
   const source = [

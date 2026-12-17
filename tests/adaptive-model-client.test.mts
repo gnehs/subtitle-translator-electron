@@ -4,7 +4,7 @@ import {
   ADAPTIVE_SYSTEM_CONTRACT,
   renderAdaptivePromptTemplate,
   resolveAdaptivePrompt,
-} from "../electron/main/utils/adaptive/model-client.ts";
+} from "../backend/utils/adaptive/model-client.ts";
 
 test("Adaptive prompt helper replaces language and additional placeholders", () => {
   const rendered = resolveAdaptivePrompt(

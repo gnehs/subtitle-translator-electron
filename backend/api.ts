@@ -1,4 +1,4 @@
-import { translationErrorCodes } from "../shared/translation-error-codes";
+import { translationErrorCodes } from "./shared/translation-error-codes";
 import path from "pathe";
 import { sleep } from "./utils/sleep";
 import {
@@ -18,7 +18,7 @@ import {
   type BatchTranslationRequest,
   type SubtitleCuePreview,
   type TranslationMode,
-} from "../../src/types/desktop-api";
+} from "../src/types/desktop-api";
 import {
   parseSubtitle,
   parseTranslationCache,

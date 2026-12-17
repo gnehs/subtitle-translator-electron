@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildAdaptiveSourceCues } from "../electron/main/utils/adaptive/source-cues.ts";
-import { buildAdaptiveScenes } from "../electron/main/utils/adaptive/scene-builder.ts";
+import { buildAdaptiveSourceCues } from "../backend/utils/adaptive/source-cues.ts";
+import { buildAdaptiveScenes } from "../backend/utils/adaptive/scene-builder.ts";
 
 function cues(count: number) {
   return buildAdaptiveSourceCues(

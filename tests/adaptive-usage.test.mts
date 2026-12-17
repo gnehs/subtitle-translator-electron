@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createUsageSummary, mergeUsageSummaries } from "../electron/main/utils/adaptive/usage.ts";
+import { createUsageSummary, mergeUsageSummaries } from "../backend/utils/adaptive/usage.ts";
 
 test("usage aggregation preserves unavailable provider fields", () => {
   const summary = createUsageSummary([

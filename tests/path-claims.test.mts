@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   getPathClaimKey,
   hasPathClaimConflict,
-} from "../electron/main/utils/path-claims.ts";
+} from "../backend/utils/path-claims.ts";
 
 test("case-folds path claims on case-insensitive desktop platforms", () => {
   assert.equal(

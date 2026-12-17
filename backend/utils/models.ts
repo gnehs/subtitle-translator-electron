@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AvailableModel } from "../../../src/types/desktop-api";
+import type { AvailableModel } from "../../src/types/desktop-api";
 import { getClientUserAgent } from "./ai-provider.ts";
 import { parseAllowedApiHost } from "./api-host.ts";
 import { httpFetch } from "../platform/host.ts";

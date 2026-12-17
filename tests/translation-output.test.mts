@@ -7,7 +7,7 @@ import {
   parseTranslationOutput,
   TranslationOutputRepetitionGuard,
   validateTranslationOutputForCore,
-} from "../electron/main/utils/translation-output.ts";
+} from "../backend/utils/translation-output.ts";
 
 test("accepts only a normally completed model response", () => {
   assert.equal(isCompletedModelFinishReason("stop"), true);

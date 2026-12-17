@@ -1,8 +1,8 @@
-import { protectSubtitleText } from "../../electron/main/utils/adaptive/protected-tokens.ts";
+import { protectSubtitleText } from "../../backend/utils/adaptive/protected-tokens.ts";
 import type {
   AdaptiveScene,
   AdaptiveSourceCue,
-} from "../../electron/main/utils/adaptive/types.ts";
+} from "../../backend/utils/adaptive/types.ts";
 
 export interface CueSpec {
   text: string;

@@ -4,14 +4,14 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { processAdaptiveTranslationFile } from "../electron/main/process-adaptive-translation-file.ts";
-import { RequestRateLimiter } from "../electron/main/utils/request-rate-limiter.ts";
-import type { SubtitleOutputTarget } from "../electron/main/utils/subtitle-output.ts";
-import { callAdaptiveAgentTool } from "../electron/main/utils/adaptive/agent-tools.ts";
+import { processAdaptiveTranslationFile } from "../backend/process-adaptive-translation-file.ts";
+import { RequestRateLimiter } from "../backend/utils/request-rate-limiter.ts";
+import type { SubtitleOutputTarget } from "../backend/utils/subtitle-output.ts";
+import { callAdaptiveAgentTool } from "../backend/utils/adaptive/agent-tools.ts";
 import type {
   AdaptiveAgentSessionInput,
   AdaptiveModelClient,
-} from "../electron/main/utils/adaptive/model-client.ts";
+} from "../backend/utils/adaptive/model-client.ts";
 
 const sourceSrt = `1
 00:00:01,000 --> 00:00:01,900

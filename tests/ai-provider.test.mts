@@ -4,7 +4,7 @@ import {
   createChatProvider,
   getProviderHeaders,
   setClientVersion,
-} from "../electron/main/utils/ai-provider.ts";
+} from "../backend/utils/ai-provider.ts";
 
 const OPENCODE_GO = "https://opencode.ai/inference/go/openai/v1";
 

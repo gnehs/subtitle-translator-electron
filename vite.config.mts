@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => ({
       // Node's implementation serves tests, Tauri's serves the app.
       {
         find: /^(.*\/platform\/host)(\.ts)?$/,
-        replacement: path.join(root, "electron/main/platform/host.tauri.ts"),
+        replacement: path.join(root, "backend/platform/host.tauri.ts"),
       },
       { find: /^(stream|multipipe|split2)$/, replacement: nodeStreamShim },
     ],

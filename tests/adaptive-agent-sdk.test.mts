@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { MockLanguageModelV4, simulateReadableStream } from "ai/test";
-import { createAiSdkAdaptiveModelClient } from "../electron/main/utils/adaptive/model-client.ts";
-import { translateAdaptiveScene } from "../electron/main/utils/adaptive/translator.ts";
+import { createAiSdkAdaptiveModelClient } from "../backend/utils/adaptive/model-client.ts";
+import { translateAdaptiveScene } from "../backend/utils/adaptive/translator.ts";
 import { sceneOf, sourceCues } from "./helpers/adaptive-scene-fixture.mts";
 
 const usage = {
