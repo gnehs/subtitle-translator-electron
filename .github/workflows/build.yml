@@ -106,6 +106,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      # SemVer pre-release tags such as 3.0.0-beta.1 publish a pre-release
+      # that is not marked latest and does not update the Homebrew cask.
+      IS_PRERELEASE: ${{ contains(github.ref_name, '-') }}
 
     steps:
       - name: Download Release Artifacts
@@ -123,13 +127,16 @@ jobs:
             artifacts/**/*.exe
             artifacts/**/*.AppImage
           fail_on_unmatched_files: true
+          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
+          make_latest: ${{ env.IS_PRERELEASE == 'true' && 'false' || 'true' }}
           body: |
             ### Download
-            - Homebrew: `brew install --cask gnehs/tap/subtitle-translator-electron`
+            ${{ env.IS_PRERELEASE == 'true' && '> This is a pre-release for testing. Homebrew stays on the latest stable version.' || '- Homebrew: `brew install --cask gnehs/tap/subtitle-translator-electron`' }}
             - [Windows](https://github.com/gnehs/subtitle-translator-electron/releases/download/${{ github.ref_name }}/subtitle-translator_${{ github.ref_name }}.exe)
             - [macOS](https://github.com/gnehs/subtitle-translator-electron/releases/download/${{ github.ref_name }}/subtitle-translator_${{ github.ref_name }}.dmg)
             - [Linux](https://github.com/gnehs/subtitle-translator-electron/releases/download/${{ github.ref_name }}/subtitle-translator_${{ github.ref_name }}.AppImage)
       - name: Trigger Homebrew tap update
+        if: env.IS_PRERELEASE != 'true'
         env:
           GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |
