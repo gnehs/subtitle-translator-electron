@@ -1,5 +1,6 @@
-import { createHash } from "node:crypto";
-import path from "node:path";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
+import path from "pathe";
 
 const TRANSLATION_PIPELINE_VERSION = 2;
 
@@ -48,7 +49,7 @@ export function createTranslationConfigFingerprint(
     config.contextSize,
   ];
 
-  return createHash("sha256").update(JSON.stringify(stableConfig)).digest("hex");
+  return bytesToHex(sha256(utf8ToBytes(JSON.stringify(stableConfig))));
 }
 
 export function hasMatchingCheckpointSource(

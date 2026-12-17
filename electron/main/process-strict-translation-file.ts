@@ -1,7 +1,11 @@
-import fs from "node:fs";
-import { randomUUID } from "node:crypto";
 
 import pool from "tiny-async-pool";
+
+import {
+  removeFileIfExists,
+  renamePath,
+  writeTextFileAtomic,
+} from "./platform/host.ts";
 
 import type {
   BatchProgress,
@@ -12,7 +16,7 @@ import {
   analyzeSubtitlesForContext,
   createTranslationCacheDocument,
   getSubtitleCues,
-  saveTranslated,
+  renderTranslatedSubtitle,
   translateSubtitleChunk,
   type ParsedSubtitle,
   type SubtitleCue,
@@ -80,17 +84,12 @@ function createCheckpointWriter(
   const write = () => {
     pending = pending
       .catch(() => undefined)
-      .then(async () => {
-        const temporaryPath = `${checkpointPath}.${process.pid}.${randomUUID()}.tmp`;
-        const content = `${JSON.stringify(createDocument(), null, 2)}\n`;
-        await fs.promises.writeFile(temporaryPath, content, "utf8");
-        try {
-          await fs.promises.rename(temporaryPath, checkpointPath);
-        } catch {
-          await fs.promises.writeFile(checkpointPath, content, "utf8");
-          await fs.promises.unlink(temporaryPath).catch(() => undefined);
-        }
-      });
+      .then(() =>
+        writeTextFileAtomic(
+          checkpointPath,
+          `${JSON.stringify(createDocument(), null, 2)}\n`
+        )
+      );
 
     return pending;
   };
@@ -104,22 +103,16 @@ function createCheckpointWriter(
 async function backupTranslationCheckpoint(
   checkpointPath: string
 ): Promise<string> {
-  const backupPath = `${checkpointPath}.${Date.now()}.${randomUUID()}.backup.json`;
-  await fs.promises.rename(checkpointPath, backupPath);
+  const backupPath = `${checkpointPath}.${Date.now()}.${crypto.randomUUID()}.backup.json`;
+  await renamePath(checkpointPath, backupPath);
   return backupPath;
 }
 
 async function removeTranslationCheckpoint(checkpointPath: string): Promise<void> {
   try {
-    await fs.promises.unlink(checkpointPath);
+    await removeFileIfExists(checkpointPath);
   } catch (error: unknown) {
-    const errorCode =
-      typeof error === "object" && error !== null && "code" in error
-        ? error.code
-        : undefined;
-    if (errorCode !== "ENOENT") {
-      console.warn("Failed to remove translation checkpoint:", error);
-    }
+    console.warn("Failed to remove translation checkpoint:", error);
   }
 }
 
@@ -142,13 +135,25 @@ export async function processStrictTranslationFile(
     usageRecords,
     analysisCache,
   } = input;
-  const sessionId = randomUUID();
+  const sessionId = crypto.randomUUID();
   const outputPath = outputs[0].path;
   const outputPaths = outputs.map((output) => output.path);
-  const saveOutputs = (translated: ParsedSubtitle): void => {
-    for (const output of outputs) {
-      saveTranslated(output.path, translated, output.format, params.assFonts);
-    }
+  let pendingOutputWrite = Promise.resolve();
+  // Render synchronously so each call captures the translation state at that
+  // moment, then queue the writes so an older render never lands last.
+  const saveOutputs = (translated: ParsedSubtitle): Promise<void> => {
+    const rendered = outputs.map((output) => ({
+      path: output.path,
+      content: renderTranslatedSubtitle(translated, output.format, params.assFonts),
+    }));
+    pendingOutputWrite = pendingOutputWrite
+      .catch(() => undefined)
+      .then(async () => {
+        await Promise.all(
+          rendered.map((output) => writeTextFileAtomic(output.path, output.content))
+        );
+      });
+    return pendingOutputWrite;
   };
   const sendStrictProgress = (progress: BatchProgress): void => {
     input.sendProgress({
@@ -211,7 +216,7 @@ export async function processStrictTranslationFile(
   const chunks = splitIntoChunk(subtitle, 20);
   if (chunks.length === 0) {
     abortSignal.throwIfAborted();
-    saveOutputs(parsed);
+    await saveOutputs(parsed);
     await checkpointWriter.wait().catch((error: unknown) => {
       console.warn("Failed to finish translation checkpoint:", error);
     });
@@ -412,11 +417,9 @@ export async function processStrictTranslationFile(
     });
 
     // 寫入部分成果供即時預覽
-    try {
-      saveOutputs(parsed);
-    } catch (e) {
-      console.warn("Failed to write partial translated file:", e);
-    }
+    void saveOutputs(parsed).catch((error: unknown) => {
+      console.warn("Failed to write partial translated file:", error);
+    });
 
     await persistCheckpoint();
   };
@@ -436,13 +439,14 @@ export async function processStrictTranslationFile(
     }
   } catch (error: unknown) {
     await Promise.allSettled([...activeChunkProcessors]);
+    await pendingOutputWrite.catch(() => undefined);
     await checkpointWriter.wait().catch(() => undefined);
     throw error;
   }
 
   // Final write
   abortSignal.throwIfAborted();
-  saveOutputs(parsed);
+  await saveOutputs(parsed);
   await checkpointWriter.wait().catch((error: unknown) => {
     console.warn("Failed to finish translation checkpoint:", error);
   });

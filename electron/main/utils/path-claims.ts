@@ -1,8 +1,9 @@
-import path from "node:path";
+import path from "pathe";
+import type { HostPlatform } from "../platform/host.ts";
 
 export function getPathClaimKey(
   filePath: string,
-  platform: NodeJS.Platform = process.platform
+  platform: HostPlatform
 ): string {
   const normalizedPath = path.resolve(filePath).normalize("NFC");
   return platform === "win32" || platform === "darwin"

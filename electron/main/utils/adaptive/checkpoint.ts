@@ -1,7 +1,7 @@
-import { createHash, randomUUID } from "node:crypto";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { translationErrorCodes } from "../../../shared/translation-error-codes.ts";
+import { renamePath, writeTextFileAtomic } from "../../platform/host.ts";
 
 import type {
   AdaptiveCheckpointScene,
@@ -529,9 +529,9 @@ function canonicalize(value: unknown): unknown {
 }
 
 function fingerprintPayload(domain: string, payload: unknown): string {
-  return createHash("sha256")
-    .update(`${domain}\n${JSON.stringify(canonicalize(payload))}`, "utf8")
-    .digest("hex");
+  return bytesToHex(
+    sha256(utf8ToBytes(`${domain}\n${JSON.stringify(canonicalize(payload))}`))
+  );
 }
 
 /**
@@ -824,22 +824,6 @@ export function getAdaptiveCheckpointResumeMetadata(
 
 export const getAdaptiveResumePlan = getAdaptiveCheckpointResumeMetadata;
 
-function makeTemporaryPath(filePath: string): string {
-  return `${filePath}.${process.pid}.${randomUUID()}.tmp`;
-}
-
-async function writeAtomic(filePath: string, content: string): Promise<void> {
-  await mkdir(path.dirname(filePath), { recursive: true });
-  const temporaryPath = makeTemporaryPath(filePath);
-  try {
-    await writeFile(temporaryPath, content, "utf8");
-    await rename(temporaryPath, filePath);
-  } catch (error) {
-    await rm(temporaryPath, { force: true }).catch(() => undefined);
-    throw error;
-  }
-}
-
 /**
  * Create a serialized writer.  Every call snapshots and queues its payload;
  * writes therefore cannot interleave when scenes finish concurrently.
@@ -889,7 +873,7 @@ export function createAdaptiveCheckpointWriter(
           return;
         }
         if (committedRank && isOlder(snapshotRank, committedRank)) return;
-        await writeAtomic(checkpointPath, content);
+        await writeTextFileAtomic(checkpointPath, content);
         committedRank = snapshotRank;
         if (snapshot.state === "complete") completedState = "complete";
         else if (completedState === undefined) completedState = "in-progress";
@@ -906,7 +890,7 @@ export async function writeAdaptiveCheckpointAtomic(
   checkpointPath: string,
   checkpoint: AdaptiveTranslationCheckpointV3
 ): Promise<void> {
-  await writeAtomic(checkpointPath, serializeAdaptiveCheckpoint(checkpoint));
+  await writeTextFileAtomic(checkpointPath, serializeAdaptiveCheckpoint(checkpoint));
 }
 
 /** Return a unique sibling path used before semantic-settings migration. */
@@ -914,7 +898,7 @@ export function getAdaptiveCheckpointBackupPath(
   checkpointPath: string,
   suffix = "backup.json"
 ): string {
-  return `${checkpointPath}.${Date.now()}.${randomUUID()}.${suffix}`;
+  return `${checkpointPath}.${Date.now()}.${crypto.randomUUID()}.${suffix}`;
 }
 
 /** Rename an old checkpoint before restarting with different semantic settings. */
@@ -922,6 +906,6 @@ export async function backupAdaptiveCheckpoint(
   checkpointPath: string,
   backupPath = getAdaptiveCheckpointBackupPath(checkpointPath)
 ): Promise<string> {
-  await rename(checkpointPath, backupPath);
+  await renamePath(checkpointPath, backupPath);
   return backupPath;
 }

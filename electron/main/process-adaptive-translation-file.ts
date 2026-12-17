@@ -1,6 +1,9 @@
-import { randomUUID } from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
+import {
+  readTextFile,
+  readTextFileIfExists,
+  writeTextFileAtomic,
+} from "./platform/host.ts";
+import path from "pathe";
 
 import type {
   BatchProgress,
@@ -116,11 +119,13 @@ function throwIfAborted(signal: AbortSignal): void {
   }
 }
 
-function readSourceDocument(input: AdaptiveTranslationFileInput): AdaptiveSourceDocument {
+async function readSourceDocument(
+  input: AdaptiveTranslationFileInput
+): Promise<AdaptiveSourceDocument> {
   const extension = path.extname(input.file.path).slice(1).toLowerCase();
   if (extension === "json") {
     const checkpoint = parseAdaptiveCheckpoint(
-      fs.readFileSync(input.file.path, "utf8")
+      await readTextFile(input.file.path)
     );
     if (checkpoint.format !== input.sourceExtension) {
       throw new Error(translationErrorCodes.adaptiveIncompatibleCheckpoint);
@@ -134,7 +139,7 @@ function readSourceDocument(input: AdaptiveTranslationFileInput): AdaptiveSource
     };
   }
 
-  const content = fs.readFileSync(input.file.path, "utf8");
+  const content = await readTextFile(input.file.path);
   const parsed = stripAdaptiveTranslations(
     parseSubtitle(content, input.sourceExtension)
   );
@@ -146,24 +151,23 @@ function readSourceDocument(input: AdaptiveTranslationFileInput): AdaptiveSource
   };
 }
 
-function readSidecarCheckpoint(
+async function readSidecarCheckpoint(
   checkpointPath: string,
   sourceName: string,
   sourceExtension: "srt" | "vtt",
   sourceFingerprint: { size: number; mtimeMs: number } | undefined
-): {
+): Promise<{
   checkpoint?: AdaptiveTranslationCheckpointV3;
   shouldBackupLegacy: boolean;
-} {
-  if (!fs.existsSync(checkpointPath)) return { shouldBackupLegacy: false };
+}> {
+  const content = await readTextFileIfExists(checkpointPath);
+  if (content === undefined) return { shouldBackupLegacy: false };
   let checkpoint: AdaptiveTranslationCheckpointV3;
   try {
-    checkpoint = parseAdaptiveCheckpoint(
-      fs.readFileSync(checkpointPath, "utf8")
-    );
+    checkpoint = parseAdaptiveCheckpoint(content);
   } catch {
     try {
-      const raw = JSON.parse(fs.readFileSync(checkpointPath, "utf8")) as {
+      const raw = JSON.parse(content) as {
         version?: unknown;
         kind?: unknown;
       };
@@ -336,19 +340,6 @@ function createRetryingClient(
   };
 }
 
-async function writeAtomic(filePath: string, content: string): Promise<void> {
-  const temporaryPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-  await fs.promises.writeFile(temporaryPath, content, "utf8");
-  try {
-    await fs.promises.rename(temporaryPath, filePath);
-  } catch (error) {
-    // Never truncate the destination as a fallback: if the atomic replacement
-    // cannot complete, retain the previous output and surface the failure.
-    await fs.promises.unlink(temporaryPath).catch(() => undefined);
-    throw error;
-  }
-}
-
 type AdaptiveOutputRender = {
   path: string;
   rendered: RenderAdaptiveSrtResult;
@@ -387,7 +378,7 @@ async function writeAdaptiveOutputs(
 ): Promise<void> {
   await Promise.all(
     renders.map(({ path: outputPath, rendered }) =>
-      writeAtomic(outputPath, rendered.content)
+      writeTextFileAtomic(outputPath, rendered.content)
     )
   );
 }
@@ -428,9 +419,9 @@ export async function processAdaptiveTranslationFile(
 ): Promise<void> {
   const { params, abortSignal } = input;
   throwIfAborted(abortSignal);
-  const sessionId = randomUUID();
+  const sessionId = crypto.randomUUID();
 
-  const sourceDocument = readSourceDocument(input);
+  const sourceDocument = await readSourceDocument(input);
   const sourceName = sourceDocument.sourceName;
   const sourceExtension = sourceDocument.sourceExtension;
   const sourceFingerprint = sourceDocument.sourceFingerprint;
@@ -461,7 +452,7 @@ export async function processAdaptiveTranslationFile(
 
   let checkpoint = sourceDocument.checkpoint;
   if (!checkpoint && path.extname(input.file.path).slice(1).toLowerCase() !== "json") {
-    const sidecar = readSidecarCheckpoint(
+    const sidecar = await readSidecarCheckpoint(
       input.checkpointPath,
       sourceName,
       sourceExtension,

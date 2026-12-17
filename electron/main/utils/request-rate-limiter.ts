@@ -1,4 +1,4 @@
-import { setTimeout as sleep } from "node:timers/promises";
+import { sleep } from "./sleep.ts";
 
 const REQUEST_WINDOW_MS = 60_000;
 
@@ -106,7 +106,7 @@ export class RequestRateLimiter {
           return;
         }
 
-        await sleep(waitMs, undefined, { signal });
+        await sleep(waitMs, signal);
       }
     } finally {
       release();

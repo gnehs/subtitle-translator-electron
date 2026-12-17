@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { parseSync, stringifySync, type NodeList } from "subtitle";
 import assParser from "ass-parser";
 import assStringify from "ass-stringify";
@@ -716,12 +714,11 @@ function createAssSubtitleFromCues(events: SubtitleCue[]): AssSubtitle {
   };
 }
 
-function saveTranslated(
-  outputPath: string,
+function renderTranslatedSubtitle(
   parsedSubtitle: ParsedSubtitle,
   outputFormat: SubtitleOutputFormat,
   assFonts: AssBilingualFontOptions = {}
-): void {
+): string {
   let newSubtitle = "";
   if (
     outputFormat === "srt-translation" ||
@@ -826,18 +823,7 @@ function saveTranslated(
     );
   }
 
-  // Atomic write to avoid renderer reading partial file during concurrent updates
-  const tmpPath = `${outputPath}.tmp`;
-  fs.writeFileSync(tmpPath, newSubtitle, "utf8");
-  try {
-    fs.renameSync(tmpPath, outputPath);
-  } catch {
-    // Fallback for filesystems where rename might not be atomic
-    fs.writeFileSync(outputPath, newSubtitle, "utf8");
-    try {
-      fs.unlinkSync(tmpPath);
-    } catch {}
-  }
+  return newSubtitle;
 }
 
 async function analyzeSubtitlesForContext(
@@ -932,6 +918,6 @@ Analyze subtitle samples and return one JSON object with exactly these propertie
 export {
   translateSubtitleChunk,
   parseSubtitle,
-  saveTranslated,
+  renderTranslatedSubtitle,
   analyzeSubtitlesForContext,
 };

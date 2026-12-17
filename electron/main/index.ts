@@ -14,8 +14,9 @@ import { translationErrorCodes } from "../shared/translation-error-codes";
 import { release } from "node:os";
 import { join } from "node:path";
 import fs, { type Stats } from "node:fs";
-import path from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
+import path from "pathe";
+import { sleep } from "./utils/sleep";
+import { hostPlatform } from "./platform/host";
 import { pathToFileURL } from "node:url";
 import pool from "tiny-async-pool";
 import { z } from "zod";
@@ -208,7 +209,7 @@ const batchTranslationRequestSchema = z.object({
     .max(100)
     .refine(
       (files) =>
-        new Set(files.map((file) => getPathClaimKey(file.path))).size ===
+        new Set(files.map((file) => getPathClaimKey(file.path, hostPlatform))).size ===
         files.length,
       { message: "Duplicate translation input path" }
     ),
@@ -509,7 +510,8 @@ function claimTranslationPaths(
   const keys = pathsToClaim.map((filePath) => {
     const canonicalDirectory = fs.realpathSync.native(path.dirname(filePath));
     return getPathClaimKey(
-      path.join(canonicalDirectory, path.basename(filePath))
+      path.join(canonicalDirectory, path.basename(filePath)),
+      hostPlatform
     );
   });
   if (
@@ -1004,7 +1006,7 @@ async function retryTranslate<TInput, TResult>(
       console.warn(
         `Translation attempt ${attempt} failed: ${errorMessage || name || "unknown error"}. Retrying in ${backoff}ms...`
       );
-      await sleep(backoff, undefined, { signal: abortSignal });
+      await sleep(backoff, abortSignal);
     }
   }
 
