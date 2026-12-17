@@ -81,7 +81,10 @@ fn temporary_sibling(path: &Path) -> io::Result<PathBuf> {
 }
 
 fn write_atomic(path: &Path, content: &str) -> io::Result<()> {
-    if let Some(parent) = path.parent().filter(|parent| !parent.as_os_str().is_empty()) {
+    if let Some(parent) = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+    {
         fs::create_dir_all(parent)?;
     }
     let temporary = temporary_sibling(path)?;

@@ -10,7 +10,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use rusty_leveldb::{LdbIterator, Options, DB};
+use rusty_leveldb::{DB, LdbIterator, Options};
 use tauri::{AppHandle, Manager};
 
 /// Packaged Electron builds served the UI from `file://`; entries from dev
@@ -23,11 +23,11 @@ const ELECTRON_DATA_FOLDERS: [&str; 2] = ["subtitle-translator-electron", "Subti
 /// 0 for UTF-16LE, 1 for Latin-1.
 fn decode_storage_string(bytes: &[u8]) -> Option<String> {
     match bytes.split_first()? {
-        (0, rest) if rest.len() % 2 == 0 => {
-            let units: Vec<u16> = rest
-                .chunks_exact(2)
-                .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
-                .collect();
+        (0, rest) => {
+            let (pairs, []) = rest.as_chunks::<2>() else {
+                return None;
+            };
+            let units: Vec<u16> = pairs.iter().map(|&pair| u16::from_le_bytes(pair)).collect();
             String::from_utf16(&units).ok()
         }
         (1, rest) => Some(rest.iter().map(|&byte| char::from(byte)).collect()),
@@ -63,7 +63,9 @@ fn read_local_storage(leveldb: &Path) -> Result<HashMap<String, String>, String>
         let Some(name) = key.strip_prefix(ORIGIN_PREFIX) else {
             continue;
         };
-        if let (Some(name), Some(value)) = (decode_storage_string(name), decode_storage_string(&value)) {
+        if let (Some(name), Some(value)) =
+            (decode_storage_string(name), decode_storage_string(&value))
+        {
             settings.insert(name, value);
         }
     }
@@ -116,13 +118,22 @@ mod tests {
             database.put(b"VERSION", b"1").unwrap();
             database.put(b"META:file://", b"\x08\x01").unwrap();
             database
-                .put(&storage_key("file://", &latin1("api_host")), &latin1("\"https://api.openai.com/v1\""))
+                .put(
+                    &storage_key("file://", &latin1("api_host")),
+                    &latin1("\"https://api.openai.com/v1\""),
+                )
                 .unwrap();
             database
-                .put(&storage_key("file://", &latin1("translate_lang")), &utf16("\"繁體中文\""))
+                .put(
+                    &storage_key("file://", &latin1("translate_lang")),
+                    &utf16("\"繁體中文\""),
+                )
                 .unwrap();
             database
-                .put(&storage_key("http://localhost:5173", &latin1("model")), &latin1("\"dev\""))
+                .put(
+                    &storage_key("http://localhost:5173", &latin1("model")),
+                    &latin1("\"dev\""),
+                )
                 .unwrap();
             database.flush().unwrap();
         }
