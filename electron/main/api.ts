@@ -18,7 +18,7 @@ import {
   type BatchTranslationRequest,
   type SubtitleCuePreview,
   type TranslationMode,
-} from "../../src/types/electron-api";
+} from "../../src/types/desktop-api";
 import {
   parseSubtitle,
   parseTranslationCache,

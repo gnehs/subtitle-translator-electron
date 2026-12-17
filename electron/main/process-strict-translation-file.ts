@@ -11,7 +11,7 @@ import type {
   BatchProgress,
   BatchTranslationRequest,
   StageUsage,
-} from "../../src/types/electron-api";
+} from "../../src/types/desktop-api";
 import {
   analyzeSubtitlesForContext,
   createTranslationCacheDocument,

@@ -2,7 +2,7 @@ import { useLocalStorage } from "usehooks-ts";
 import {
   translationModes,
   type TranslationMode,
-} from "@/types/electron-api";
+} from "@/types/desktop-api";
 
 function isTranslationMode(value: unknown): value is TranslationMode {
   return (

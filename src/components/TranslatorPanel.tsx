@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocalStorage } from "usehooks-ts";
 import { toast } from "sonner";
@@ -15,15 +15,17 @@ import useTranslationSuccessCount, {
 } from "@/hooks/useTranslationSuccessCount";
 import { useTranslation } from "@/i18n";
 import { useAPIHost, useAPIKeys } from "@/hooks/useOpenAI";
-import { getFilePath } from "@/utils/filePath";
+import { desktop } from "@/lib/desktop";
+import { basename } from "pathe";
 import BuyMeACoffee from "@/components/BuyMeACoffee";
 import type {
   AvailableModel,
   SubtitleCuePreview,
   SubtitleFile,
+  FileDragDropEvent,
   TranslationMode,
-} from "@/types/electron-api";
-import { translationModes } from "@/types/electron-api";
+} from "@/types/desktop-api";
+import { translationModes } from "@/types/desktop-api";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -81,7 +83,6 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { noDragRegionStyle } from "@/lib/appRegion";
 import {
   Table,
   TableBody,
@@ -214,7 +215,6 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
   const hasUnsupportedPendingFiles =
     pendingUnsupportedFiles.length > 0 || hasAdaptiveUnsupportedPendingFile;
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const lastPreviewUpdateRef = useRef(0);
   const previewRequestIdRef = useRef(0);
   const detailRequestIdRef = useRef(0);
@@ -225,8 +225,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
   const activeJobIdsRef = useRef(new Map<string, string>());
 
   useEffect(() => {
-    if (!window.electronAPI?.onBatchProgress) return;
-    const unsubscribe = window.electronAPI.onBatchProgress((data) => {
+    const unsubscribe = desktop.onBatchProgress((data) => {
       if (
         !data.jobId ||
         activeJobIdsRef.current.get(data.filePath) !== data.jobId
@@ -318,18 +317,11 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
       return () => controller.abort();
     }
 
-    if (typeof window.electronAPI?.listModels !== "function") {
-      setAvailableModels([]);
-      setModelLoadStatus("error");
-      setModelLoadError(t("toast.modelListUnavailable"));
-      return () => controller.abort();
-    }
-
     setModelLoadStatus("loading");
     setModelLoadError("");
     setAvailableModels([]);
 
-    void window.electronAPI
+    void desktop
       .listModels({ apiKey, apiHost: normalizedApiHost })
       .then((models) => {
         if (controller.signal.aborted) return;
@@ -359,7 +351,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
       return;
     }
     handledAddTaskRequestRef.current = addTaskRequest;
-    fileInputRef.current?.click();
+    onAddTaskRequested();
   }, [addTaskRequest]);
 
   const completedCount = files.filter(
@@ -411,13 +403,14 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
     if (!open) setModelSearch("");
   };
 
-  const resolveSelectedFiles = async (selectedFiles: File[]) => {
+  const resolveSelectedFiles = async (selectedPaths: string[]) => {
     const accepted: SubtitleFile[] = [];
     const adaptiveUnsupported: string[] = [];
     const checkpointHeaders: Record<string, AdaptiveCheckpointHeader | undefined> = {};
     let rejectedCount = 0;
 
-    for (const file of selectedFiles) {
+    for (const path of selectedPaths) {
+      const file = { path, name: basename(path) };
       const lowerName = file.name.toLowerCase();
       if (!supportedExtensions.some((extension) => lowerName.endsWith(extension))) {
         rejectedCount += 1;
@@ -432,7 +425,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
       let checkpointHeader: AdaptiveCheckpointHeader | undefined;
       if (lowerName.endsWith(".json")) {
         try {
-          const text = typeof file.text === "function" ? await file.text() : "";
+          const text = await desktop.readTextFile(path);
           const parsed: unknown = JSON.parse(text);
           if (typeof parsed === "object" && parsed !== null) {
             checkpointHeader = parsed as AdaptiveCheckpointHeader;
@@ -446,18 +439,13 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
         }
       }
 
-      try {
-        const path = getFilePath(file);
-        if (!path || files.some((item) => item.path === path) || accepted.some((item) => item.path === path)) {
-          continue;
-        }
-        if (lowerName.endsWith(".json")) {
-          checkpointHeaders[path] = checkpointHeader;
-        }
-        accepted.push({ path, name: file.name });
-      } catch (error: unknown) {
-        toast.error(getLocalizedError(error, "toast.fileReadFailed", t));
+      if (files.some((item) => item.path === path) || accepted.some((item) => item.path === path)) {
+        continue;
       }
+      if (lowerName.endsWith(".json")) {
+        checkpointHeaders[path] = checkpointHeader;
+      }
+      accepted.push(file);
     }
 
     if (rejectedCount > 0) {
@@ -466,9 +454,9 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
     return { accepted, adaptiveUnsupported, checkpointHeaders };
   };
 
-  const requestAddFiles = async (selectedFiles: File[]) => {
+  const requestAddFiles = async (selectedPaths: string[]) => {
     const { accepted: nextFiles, adaptiveUnsupported, checkpointHeaders } =
-      await resolveSelectedFiles(selectedFiles);
+      await resolveSelectedFiles(selectedPaths);
     if (nextFiles.length === 0 && adaptiveUnsupported.length === 0) return;
     setTaskModel(model);
     setPendingFiles(nextFiles);
@@ -477,15 +465,26 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
     setAddDialogOpen(true);
   };
 
-  const chooseOutputDirectory = async () => {
-    if (!window.electronAPI?.selectDirectory) {
-      toast.error(t("toast.outputDirectoryUnavailable"));
-      return;
+  const chooseFiles = async () => {
+    try {
+      const selectedPaths = await desktop.chooseSubtitleFiles(supportedExtensions);
+      if (selectedPaths.length > 0) await requestAddFiles(selectedPaths);
+    } catch (error: unknown) {
+      toast.error(getLocalizedError(error, "toast.fileReadFailed", t));
     }
+  };
+  const onAddTaskRequested = useEffectEvent(() => void chooseFiles());
+  const onFileDragDrop = useEffectEvent((event: FileDragDropEvent) => {
+    setIsDragging(event.type === "over");
+    if (event.type === "drop") void requestAddFiles(event.paths);
+  });
 
+  useEffect(() => desktop.onFileDragDrop(onFileDragDrop), []);
+
+  const chooseOutputDirectory = async () => {
     setIsChoosingOutputDirectory(true);
     try {
-      const selectedDirectory = await window.electronAPI.selectDirectory(
+      const selectedDirectory = await desktop.selectDirectory(
         outputDirectory || undefined
       );
       if (selectedDirectory) setOutputDirectory(selectedDirectory);
@@ -508,7 +507,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
     }
 
     try {
-      const preview = await window.electronAPI.getSubtitlePreview({
+      const preview = await desktop.getSubtitlePreview({
         filePath,
         outputPath,
       });
@@ -547,7 +546,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
       );
     }
     try {
-      const analysis = await window.electronAPI.getAnalysis(file.path);
+      const analysis = await desktop.getAnalysis(file.path);
       if (detailRequestId !== detailRequestIdRef.current) return;
       if (analysis) {
         setSelectedAnalysis(analysis);
@@ -576,7 +575,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
 
   const removeFile = (filePath: string) => {
     const jobId = activeJobIdsRef.current.get(filePath);
-    if (jobId) window.electronAPI.cancelTranslation(filePath, jobId);
+    if (jobId) desktop.cancelTranslation(filePath, jobId);
     activeJobIdsRef.current.delete(filePath);
     finalPreviewCuesRef.current.delete(filePath);
     setFiles(files.filter((file) => file.path !== filePath));
@@ -678,7 +677,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
     }));
 
     try {
-      await window.electronAPI.translateBatch({
+      await desktop.translateBatch({
         jobId,
         files: translatableFiles,
         params: {
@@ -789,34 +788,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
         : undefined;
 
   return (
-    <div
-      className="relative flex min-h-0 flex-1 flex-col"
-      onDragOver={(event) => {
-        event.preventDefault();
-        setIsDragging(true);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setIsDragging(false);
-        }
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        setIsDragging(false);
-        void requestAddFiles(Array.from(event.dataTransfer.files));
-      }}
-    >
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept={supportedExtensions.join(",")}
-        multiple
-        className="hidden"
-        onChange={(event) => {
-          void requestAddFiles(Array.from(event.target.files || []));
-          event.currentTarget.value = "";
-        }}
-      />
+    <div className="relative flex min-h-0 flex-1 flex-col">
 
       {files.length === 0 ? (
         <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 pt-10">
@@ -830,7 +802,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
                 <EmptyDescription>{t("tasks.empty.dropDescription")}</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
-                <Button onClick={() => fileInputRef.current?.click()}>
+                <Button onClick={() => void chooseFiles()}>
                   <FolderOpen data-icon="inline-start" />
                   {t("tasks.empty.chooseFile")}
                 </Button>
@@ -910,7 +882,7 @@ export default function TranslatorPanel({ addTaskRequest, headerSlot }: Translat
 
       {headerSlot && completedCount > 0 && createPortal(
         <>
-          <Button variant="outline" onClick={clearCompletedFiles} style={noDragRegionStyle}>
+          <Button variant="outline" onClick={clearCompletedFiles}>
             <ListX data-icon="inline-start" />
             {t("tasks.queue.clearCompleted")}
           </Button>

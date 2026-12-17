@@ -184,9 +184,16 @@ export type SubtitleCuePreview =
   | StrictSubtitleCuePreview
   | AdaptiveSubtitleCuePreview;
 
-export interface ElectronAPI {
-  platform: string;
-  getFilePath(file: File): string;
+export type FileDragDropEvent =
+  | { type: "over" }
+  | { type: "leave" }
+  | { type: "drop"; paths: string[] };
+
+export interface DesktopAPI {
+  platform: "darwin" | "win32" | "linux";
+  chooseSubtitleFiles(extensions: readonly string[]): Promise<string[]>;
+  onFileDragDrop(listener: (event: FileDragDropEvent) => void): () => void;
+  readTextFile(path: string): Promise<string>;
   selectDirectory(defaultPath?: string): Promise<string | null>;
   listModels(request: {
     apiKey: string;
@@ -198,21 +205,8 @@ export interface ElectronAPI {
     request: SubtitlePreviewRequest
   ): Promise<{ cues: SubtitleCuePreview[] }>;
   getAnalysis(filePath: string): Promise<string | null>;
+  listSystemFontFamilies(): Promise<string[]>;
   openExternal(url: string): Promise<void>;
   setMenuLocale(locale: string): Promise<void>;
   onBatchProgress(listener: (data: BatchProgress) => void): () => void;
-}
-
-export interface LocalFontData {
-  family: string;
-  fullName: string;
-  postscriptName: string;
-  style: string;
-}
-
-declare global {
-  interface Window {
-    electronAPI: ElectronAPI;
-    queryLocalFonts?: () => Promise<LocalFontData[]>;
-  }
 }

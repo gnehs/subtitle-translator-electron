@@ -1,7 +1,8 @@
 import { z } from "zod";
-import type { AvailableModel } from "../../../src/types/electron-api";
+import type { AvailableModel } from "../../../src/types/desktop-api";
 import { getClientUserAgent } from "./ai-provider.ts";
 import { parseAllowedApiHost } from "./api-host.ts";
+import { httpFetch } from "../platform/host.ts";
 
 const modelListSchema = z.object({
   data: z.array(
@@ -51,7 +52,7 @@ export async function fetchAvailableModels({
   apiHost: string;
 }): Promise<AvailableModel[]> {
   const modelsUrl = getModelsUrl(apiHost);
-  const response = await fetch(modelsUrl, {
+  const response = await httpFetch(modelsUrl, {
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${apiKey}`,

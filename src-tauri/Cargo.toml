@@ -1,0 +1,42 @@
+[package]
+name = "subtitle-translator"
+version = "2.2.0"
+description = "Translate subtitles with large language models"
+authors = ["gnehs"]
+license = "MIT"
+repository = "https://github.com/gnehs/subtitle-translator-electron"
+edition = "2024"
+rust-version = "1.96"
+
+[lib]
+name = "subtitle_translator_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+dunce = "1"
+fontdb = "0.23"
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-http = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-os = "2"
+tauri-plugin-single-instance = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+# Stripping proc-macro dylibs corrupts them on current macOS ("mis-aligned
+# LINKEDIT string pool"), so only the shipped binary is stripped.
+[profile.release.build-override]
+strip = false

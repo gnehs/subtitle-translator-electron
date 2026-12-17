@@ -15,6 +15,7 @@ import DefaultLayout from "./layouts/default";
 import About from "./pages/about";
 import Translator from "./pages/translator";
 import { parseStoredLocale } from "./utils/locale";
+import { initializeDesktop } from "@/lib/desktop";
 import "./index.css";
 const router = createHashRouter([
   {
@@ -39,6 +40,7 @@ const router = createHashRouter([
 const initialLocale = parseStoredLocale(localStorage.getItem("language"));
 
 async function bootstrap() {
+  initializeDesktop();
   const activatedLocale = await dynamicActivate(initialLocale);
   syncNativeMenuLocale(activatedLocale);
 

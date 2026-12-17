@@ -6,6 +6,7 @@ import {
   supportedLocales,
   type SupportedLocale,
 } from "./utils/locale";
+import { desktop } from "@/lib/desktop";
 
 export const i18n = linguiI18n;
 export const defaultLocale = fallbackLocale;
@@ -39,14 +40,7 @@ export async function dynamicActivate(locale: string): Promise<Locale> {
 }
 
 export function syncNativeMenuLocale(locale: Locale): void {
-  if (
-    typeof window === "undefined" ||
-    typeof window.electronAPI?.setMenuLocale !== "function"
-  ) {
-    return;
-  }
-
-  void window.electronAPI.setMenuLocale(locale).catch((error: unknown) => {
+  void desktop.setMenuLocale(locale).catch((error: unknown) => {
     console.error("Failed to sync native menu locale:", error);
   });
 }

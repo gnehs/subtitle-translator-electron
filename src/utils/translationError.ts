@@ -1,4 +1,4 @@
-import { translationErrorCodes } from "@/types/electron-api";
+import { translationErrorCodes } from "@/types/desktop-api";
 
 type Translate = (id: string, values?: Record<string, unknown>) => string;
 

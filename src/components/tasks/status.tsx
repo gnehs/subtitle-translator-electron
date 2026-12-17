@@ -1,5 +1,5 @@
 import { AlertCircle, CheckCircle2, Clock, LoaderCircle } from "lucide-react";
-import type { BatchProgress, TranslationStatus } from "@/types/electron-api";
+import type { BatchProgress, TranslationStatus } from "@/types/desktop-api";
 import { cn } from "@/lib/utils";
 
 export type FileProgress = Pick<BatchProgress, "progress" | "status"> &

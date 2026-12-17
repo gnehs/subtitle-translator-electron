@@ -5,7 +5,7 @@ import {
   getSubtitleOutputFileSuffix,
   type SubtitleOutputFormat,
   type TranslationMode,
-} from "@/types/electron-api";
+} from "@/types/desktop-api";
 
 const outputFormatLabelIds = {
   "srt-translation": "tasks.output.srtTranslation",

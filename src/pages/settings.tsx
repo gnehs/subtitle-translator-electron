@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { dynamicActivate, useTranslation } from "@/i18n";
+import { desktop } from "@/lib/desktop";
 import { useLocalStorage } from "usehooks-ts";
 import {
   useAPIHost,
@@ -15,7 +16,7 @@ import useTranslationMode from "@/hooks/useTranslationMode";
 import {
   translationConcurrencyOptions,
   type TranslationConcurrency,
-} from "@/types/electron-api";
+} from "@/types/desktop-api";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -181,17 +182,11 @@ export default function Settings() {
       return;
     }
 
-    if (typeof window.electronAPI?.listModels !== "function") {
-      setConnectionStatus("error");
-      setConnectionMessage(t("api.connection.unavailable"));
-      return;
-    }
-
     setConnectionStatus("loading");
     setConnectionMessage("");
 
     try {
-      const models = await window.electronAPI.listModels({
+      const models = await desktop.listModels({
         apiKey,
         apiHost: normalizedApiHost,
       });

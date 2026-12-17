@@ -1,6 +1,5 @@
 allowBuilds:
   '@parcel/watcher': true
-  electron-winstaller: true
   esbuild: true
 overrides:
   'brace-expansion@1': 1.1.17

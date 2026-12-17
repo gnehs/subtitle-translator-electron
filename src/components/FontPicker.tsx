@@ -14,14 +14,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-
-type LocalFontData = {
-  family: string;
-};
-
-type LocalFontWindow = Window & {
-  queryLocalFonts?: () => Promise<LocalFontData[]>;
-};
+import { desktop } from "@/lib/desktop";
 
 type FontPickerProps = {
   id: string;
@@ -64,20 +57,12 @@ export default function FontPicker({
   };
 
   const loadFonts = () => {
-    const localFontWindow = window as LocalFontWindow;
-    if (!localFontWindow.queryLocalFonts) {
-      setFontStatus("unavailable");
-      return;
-    }
-
     setFontStatus("loading");
-    void localFontWindow.queryLocalFonts()
-      .then((localFonts) => {
-        const families = [...new Set(
-          localFonts
-            .map((font) => font.family.trim())
-            .filter((font) => font.length > 0 && isValidAssFontName(font)),
-        )].sort((left, right) => left.localeCompare(right));
+    void desktop.listSystemFontFamilies()
+      .then((systemFonts) => {
+        const families = systemFonts
+          .filter(isValidAssFontName)
+          .sort((left, right) => left.localeCompare(right));
 
         setFonts(families);
         setFontStatus(families.length === 0 ? "empty" : "ready");
@@ -90,11 +75,7 @@ export default function FontPicker({
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
 
-    if (nextOpen && fontStatus === "idle") {
-      // This must run directly from opening the popover so browsers can show
-      // the Local Font Access permission prompt as part of a user gesture.
-      loadFonts();
-    }
+    if (nextOpen && fontStatus === "idle") loadFonts();
   };
 
   const customFont = search.trim();

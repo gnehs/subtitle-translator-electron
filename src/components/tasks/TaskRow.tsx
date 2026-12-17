@@ -1,6 +1,6 @@
 import { LoaderCircle, RotateCcw, Trash2 } from "lucide-react";
 import { useTranslation } from "@/i18n";
-import type { SubtitleFile } from "@/types/electron-api";
+import type { SubtitleFile } from "@/types/desktop-api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";

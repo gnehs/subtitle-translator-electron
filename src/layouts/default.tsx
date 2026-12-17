@@ -9,7 +9,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useVersion } from "@/hooks/useVersion";
 import { useTranslation } from "@/i18n";
 import { isNewerVersion } from "@/utils/version";
-import { dragRegionStyle, noDragRegionStyle } from "@/lib/appRegion";
+import { desktop } from "@/lib/desktop";
 
 
 function CheckUpdate() {
@@ -58,7 +58,7 @@ function CheckUpdate() {
             className="mt-3"
             onClick={() => {
               toast.dismiss(toastId);
-              void window.electronAPI.openExternal(
+              void desktop.openExternal(
                 "https://github.com/gnehs/subtitle-translator-electron/releases/latest"
               );
             }}
@@ -100,16 +100,15 @@ export default function DefaultLayout() {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-muted/30">
-      <header className="flex h-14 shrink-0 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur" style={dragRegionStyle}>
-        {window.electronAPI.platform === "darwin" && (
-          <div className="w-14 shrink-0" aria-hidden="true" />
+      <header className="flex h-14 shrink-0 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur" data-tauri-drag-region>
+        {desktop.platform === "darwin" && (
+          <div className="w-14 shrink-0" aria-hidden="true" data-tauri-drag-region />
         )}
-        <span className="shrink-0 font-heading text-base font-semibold tracking-tight">Subtitle Translator</span>
-        <div ref={setHeaderSlot} className="flex min-w-0 flex-1 items-center justify-end gap-2" />
+        <span className="shrink-0 font-heading text-base font-semibold tracking-tight" data-tauri-drag-region>Subtitle Translator</span>
+        <div ref={setHeaderSlot} className="flex min-w-0 flex-1 items-center justify-end gap-2" data-tauri-drag-region />
         {isTaskSurface && (
           <Button
             onClick={() => setAddTaskRequest((request) => request + 1)}
-            style={noDragRegionStyle}
           >
             <FilePlus2 data-icon="inline-start" />
             {t("navigation.addTask")}
@@ -118,7 +117,6 @@ export default function DefaultLayout() {
         <Button
           variant="outline"
           onClick={() => navigate(isSettingsOpen ? "/" : "/settings")}
-          style={noDragRegionStyle}
           aria-label={t(isSettingsOpen ? "navigation.closeSettings" : "navigation.openSettings")}
         >
           <Settings2 data-icon="inline-start" />

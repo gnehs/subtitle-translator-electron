@@ -1,4 +1,5 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { httpFetch } from "../platform/host.ts";
 
 let clientVersion = "dev";
 
@@ -63,5 +64,5 @@ const fetchWithClientUserAgent: typeof fetch = (input, init) => {
     "user-agent",
     [getClientUserAgent(), headers.get("user-agent")].filter(Boolean).join(" ")
   );
-  return globalThis.fetch(input, { ...init, headers });
+  return httpFetch(input, { ...init, headers });
 };

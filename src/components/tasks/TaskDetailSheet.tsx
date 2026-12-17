@@ -5,7 +5,7 @@ import type {
   AdaptiveSubtitleCuePreview,
   SubtitleCuePreview,
   SubtitleFile,
-} from "@/types/electron-api";
+} from "@/types/desktop-api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

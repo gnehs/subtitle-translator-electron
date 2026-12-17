@@ -2,7 +2,7 @@ import { useLocalStorage } from "usehooks-ts";
 import {
   translationConcurrencyOptions,
   type TranslationConcurrency,
-} from "@/types/electron-api";
+} from "@/types/desktop-api";
 
 export default function useTranslationConcurrency() {
   const [storedConcurrency, setStoredConcurrency] = useLocalStorage<number>(

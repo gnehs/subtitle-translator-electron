@@ -12,6 +12,9 @@ export interface FileInfo {
 
 export const hostPlatform = process.platform as HostPlatform;
 
+/** Network access for model APIs. The webview build swaps in Tauri's HTTP client. */
+export const httpFetch: typeof fetch = (input, init) => globalThis.fetch(input, init);
+
 function isMissingFileError(error: unknown): boolean {
   return (
     typeof error === "object" &&

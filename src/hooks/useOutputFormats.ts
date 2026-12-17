@@ -7,7 +7,7 @@ import {
   subtitleOutputFormats,
   type SubtitleOutputFormat,
   type TranslationMode,
-} from "@/types/electron-api";
+} from "@/types/desktop-api";
 
 const DEFAULT_OUTPUT_FORMATS: SubtitleOutputFormat[] = ["srt-translation"];
 

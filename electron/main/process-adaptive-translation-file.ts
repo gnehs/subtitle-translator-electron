@@ -11,7 +11,7 @@ import type {
   StageUsage,
   TranslationParams,
   TranslationUsageSummary,
-} from "../../src/types/electron-api.ts";
+} from "../../src/types/desktop-api.ts";
 import {
   getSubtitleCues,
   parseSubtitle,

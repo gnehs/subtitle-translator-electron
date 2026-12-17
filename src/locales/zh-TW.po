@@ -14,272 +14,262 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:195
-#~ msgid "tasks.output.originalTranslate"
-#~ msgstr "原文字幕 + 翻譯字幕"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:194
-#~ msgid "tasks.output.translateOriginal"
-#~ msgstr "翻譯字幕 + 原文字幕"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:193
-#~ msgid "tasks.output.none"
-#~ msgstr "僅輸出翻譯字幕"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:49
-#~ msgid "save.multi-language.name"
-#~ msgstr "雙語字幕"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:53
-#~ msgid "save.multi-language.options.original+translate"
-#~ msgstr "原文字幕+翻譯字幕"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:50
-#~ msgid "save.multi-language.description"
-#~ msgstr "請選擇是否同時儲存原文與翻譯文本。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:52
-#~ msgid "save.multi-language.options.translate+original"
-#~ msgstr "翻譯字幕+原文字幕"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:51
-#~ msgid "save.multi-language.options.none"
-#~ msgstr "僅儲存翻譯字幕"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:187
+#: src/i18n-messages.ts:200
 msgid "tasks.queue.completed"
 msgstr "{count} 個已完成"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:268
+#: src/i18n-messages.ts:261
 msgid "tasks.details.cues"
 msgstr "{count} 段"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:257
+#: src/i18n-messages.ts:181
+msgid "tasks.summary.failed"
+msgstr "{count} 個失敗"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:258
 msgid "tasks.output.selectedFiles"
 msgstr "已選取 {count} 個檔案"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:130
+#: src/i18n-messages.ts:127
 msgid "settings.concurrency.options.parallel"
 msgstr "{count} 個並行工作"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:177
+#: src/i18n-messages.ts:180
+msgid "tasks.summary.active"
+msgstr "{count} 個進行中"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:179
+msgid "tasks.summary.total"
+msgstr "{count} 個任務"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:190
+msgid "tasks.summary.pending"
+msgstr "{count} 個等待中"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:173
 msgid "task.progress.retryWithError"
 msgstr "{error}；請按「重試」再次執行"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:217
+#: src/i18n-messages.ts:223
 msgid "tasks.model.loadError"
 msgstr "{error}；仍可使用自訂模型 ID。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:197
+#: src/i18n-messages.ts:204
 msgid "tasks.aria.progress"
 msgstr "{file} {progress}%"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:129
+#: src/i18n-messages.ts:126
 msgid "settings.concurrency.options.sequential"
 msgstr "1（順序翻譯）"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:154
+#: src/i18n-messages.ts:151
 msgid "error.adaptiveLockedCueViolation"
 msgstr "鎖定的字幕片段被意外合併或拆分。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:54
+#: src/i18n-messages.ts:51
 msgid "about.title"
 msgstr "關於"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:121
+#: src/i18n-messages.ts:189
+msgid "tasks.table.actions"
+msgstr "動作"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:118
 msgid "settings.mode.adaptive"
 msgstr "智慧重分段"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:207
+#: src/i18n-messages.ts:213
 msgid "tasks.mode.adaptive"
 msgstr "智慧重分段"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:289
+#: src/i18n-messages.ts:276
 msgid "tasks.details.preview.origin.adaptive"
 msgstr "Adaptive"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:210
+#: src/i18n-messages.ts:216
 msgid "tasks.mode.adaptiveFileNotice"
 msgstr "Adaptive 模式不支援 ASS／SSA 檔案或舊版 checkpoint。請切回 Strict 以翻譯這些檔案。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:148
+#: src/i18n-messages.ts:145
 msgid "error.adaptiveUnsupportedInputFormat"
 msgstr "Adaptive 模式僅支援 SRT、VTT 與 Adaptive v3 checkpoint。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:149
+#: src/i18n-messages.ts:146
 msgid "error.adaptiveUnsupportedOutputFormat"
 msgstr "智慧重分段僅支援純譯文 SRT 或雙語 ASS 輸出。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:156
+#: src/i18n-messages.ts:153
 msgid "error.adaptiveRepairFailed"
 msgstr "Adaptive 結構修復失敗。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:241
+#: src/i18n-messages.ts:244
 msgid "tasks.output.adaptiveLocked"
 msgstr "智慧重分段支援純譯文 SRT 與雙語 ASS 輸出。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:133
+#: src/i18n-messages.ts:130
 msgid "settings.prompt.adaptiveLabel"
 msgstr "智慧重分段翻譯提示詞"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:159
+#: src/i18n-messages.ts:156
 msgid "error.adaptiveGenerationBudgetExceeded"
 msgstr "Adaptive 翻譯已達到生成預算上限。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:223
+#: src/i18n-messages.ts:229
 msgid "tasks.model.apiKeyRequired"
 msgstr "請先設定 API 金鑰，或輸入自訂模型 ID。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:306
+#: src/i18n-messages.ts:290
 msgid "toast.apiKeyRequired"
 msgstr "請先在設定中加入 API 金鑰"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:224
+#: src/i18n-messages.ts:230
 msgid "tasks.model.helpNoKey"
 msgstr "請先在設定中加入 API 金鑰，開啟此選單時會自動載入可用模型。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:96
+#: src/i18n-messages.ts:93
 msgid "navigation.addTask"
 msgstr "新增任務"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:202
+#: src/i18n-messages.ts:208
 msgid "tasks.dialog.title"
 msgstr "新增翻譯任務"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:309
+#: src/i18n-messages.ts:293
 msgid "toast.tasksAdded"
 msgstr "已加入 {count} 個任務，開始翻譯"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:67
+#: src/i18n-messages.ts:64
 msgid "translate.additional"
 msgstr "附加註記"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:115
+#: src/i18n-messages.ts:112
 msgid "settings.advanced.title"
 msgstr "進階"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:71
+#: src/i18n-messages.ts:192
+msgid "tasks.dialog.advanced"
+msgstr "進階設定"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:68
 msgid "translate.subtitleFilter.all"
 msgstr "所有"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:208
+#: src/i18n-messages.ts:214
 msgid "tasks.mode.adaptiveDescription"
 msgstr "允許合併或拆分相鄰字幕，改善語序與閱讀體驗。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:162
+#: src/i18n-messages.ts:158
 msgid "task.status.analyzing"
 msgstr "分析中"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:90
+#: src/i18n-messages.ts:87
 msgid "translate.analyzing_context"
 msgstr "分析上下文"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:170
+#: src/i18n-messages.ts:166
 msgid "task.progress.analyzing"
 msgstr "分析字幕脈絡"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:22
+#: src/i18n-messages.ts:20
 msgid "api.title"
 msgstr "API 與主機"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:106
+#: src/i18n-messages.ts:103
 msgid "settings.api.title"
 msgstr "API 連線"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:26
+#: src/i18n-messages.ts:24
 msgid "api.host.name"
 msgstr "API 主機"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:23
+#: src/i18n-messages.ts:21
 msgid "api.key.name"
 msgstr "API 金鑰"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:85
+#: src/i18n-messages.ts:82
 msgid "translate.exceeded"
 msgstr "API 額度已用罄"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:239
+#: src/i18n-messages.ts:242
 msgid "tasks.output.assOriginalTranslation"
 msgstr "ASS・較小原文＋譯文"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:238
+#: src/i18n-messages.ts:241
 msgid "tasks.output.assBilingual"
 msgstr "ASS・譯文＋較小原文"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:243
+#: src/i18n-messages.ts:246
 msgid "tasks.output.originalFont"
 msgstr "ASS 原文字體"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:242
+#: src/i18n-messages.ts:245
 msgid "tasks.output.translationFont"
 msgstr "ASS 譯文字體"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:220
+#: src/i18n-messages.ts:226
 msgid "tasks.model.available"
 msgstr "可用模型"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:63
+#: src/i18n-messages.ts:60
 msgid "translate.back"
 msgstr "返回"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:58
+#: src/i18n-messages.ts:55
 msgid "about.buy_me_a_coffee"
 msgstr "請我喝杯咖啡"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:280
+#: src/i18n-messages.ts:272
 msgid "tasks.details.usage.cached"
 msgstr "快取輸入 token"
 
@@ -289,72 +279,72 @@ msgid "cancel"
 msgstr "取消"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:182
-msgid "tasks.empty.chooseFile"
-msgstr "選擇檔案"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:214
-msgid "tasks.model.choose"
-msgstr "選擇或輸入模型"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:112
-msgid "settings.output.description"
-msgstr "選擇字幕格式與 ASS 字型。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:105
-msgid "settings.interface.description"
-msgstr "選擇介面語言與工作偏好。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:240
+#: src/i18n-messages.ts:243
 msgid "tasks.output.description"
 msgstr "可勾選多種格式，每種格式各輸出一個檔案。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:189
+#: src/i18n-messages.ts:197
+msgid "tasks.empty.chooseFile"
+msgstr "選擇檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:220
+msgid "tasks.model.choose"
+msgstr "選擇或輸入模型"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:109
+msgid "settings.output.description"
+msgstr "選擇字幕格式與 ASS 字型。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:102
+msgid "settings.interface.description"
+msgstr "選擇介面語言與工作偏好。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:201
 msgid "tasks.queue.clearCompleted"
 msgstr "清除已結束"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:86
+#: src/i18n-messages.ts:83
 msgid "translate.clear_completed"
 msgstr "清除已完成"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:137
+#: src/i18n-messages.ts:134
 msgid "settings.reset.description"
 msgstr "清除本機儲存的 API、任務與翻譯偏好。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:89
+#: src/i18n-messages.ts:86
 msgid "translate.cleared_files"
 msgstr "已清除 {count} 個已完成檔案"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:304
+#: src/i18n-messages.ts:288
 msgid "toast.completedCleared"
 msgstr "已清除 {count} 個已完成任務"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:91
+#: src/i18n-messages.ts:88
 msgid "translate.close"
 msgstr "關閉"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:98
+#: src/i18n-messages.ts:95
 msgid "navigation.closeSettings"
 msgstr "關閉設定"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:57
+#: src/i18n-messages.ts:54
 msgid "about.commit_sha"
 msgstr "Commit SHA"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:167
+#: src/i18n-messages.ts:163
 msgid "task.status.done"
 msgstr "已完成"
 
@@ -364,112 +354,122 @@ msgid "confirm"
 msgstr "確認"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:35
+#: src/i18n-messages.ts:33
 msgid "api.connection.rateLimited"
 msgstr "連線失敗，請求過於頻繁，請稍後再試。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:33
+#: src/i18n-messages.ts:31
 msgid "api.connection.failed"
 msgstr "連線失敗，請檢查 API 主機與金鑰。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:34
+#: src/i18n-messages.ts:32
 msgid "api.connection.unauthorized"
 msgstr "連線失敗，API 金鑰無效或沒有權限。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:32
+#: src/i18n-messages.ts:30
 msgid "api.connection.successEmpty"
 msgstr "連線成功，但沒有可用模型。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:31
+#: src/i18n-messages.ts:29
 msgid "api.connection.success"
 msgstr "連線成功，可取得 {count} 個模型。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:36
+#: src/i18n-messages.ts:34
 msgid "api.connection.timeout"
 msgstr "連線逾時，請檢查網路或 API 主機。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:92
+#: src/i18n-messages.ts:89
 msgid "translate.context.title"
 msgstr "內容脈絡"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:266
+#: src/i18n-messages.ts:259
 msgid "tasks.details.context"
 msgstr "內容脈絡"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:232
+#: src/i18n-messages.ts:235
 msgid "tasks.context.label"
 msgstr "上下文行數（前後）"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:114
+#: src/i18n-messages.ts:111
 msgid "settings.performance.description"
 msgstr "控制請求節奏與平行翻譯。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:175
+#: src/i18n-messages.ts:171
 msgid "task.progress.cue"
 msgstr "第 {current} / {total} 段"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:218
+#: src/i18n-messages.ts:224
 msgid "tasks.model.custom"
 msgstr "自訂模型"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:117
+#: src/i18n-messages.ts:193
+msgid "tasks.dialog.advancedCustomized"
+msgstr "已自訂"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:114
 msgid "settings.mode.label"
 msgstr "預設翻譯模式"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:20
+#: src/i18n-messages.ts:18
 msgid "delay.title"
 msgstr "延遲"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:55
+#: src/i18n-messages.ts:52
 msgid "about.author"
 msgstr "開發者"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:72
+#: src/i18n-messages.ts:69
 msgid "translate.subtitleFilter.translated"
 msgstr "已翻譯"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:70
+#: src/i18n-messages.ts:67
 msgid "translate.file_description"
 msgstr "拖入字幕檔案，或點擊此處選擇檔案。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:228
+#: src/i18n-messages.ts:176
+msgid "tasks.empty.dropTitle"
+msgstr "將字幕檔拖放到這裡"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:232
 msgid "tasks.language.placeholder"
 msgstr "例如：繁體中文、English、日本語"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:230
+#: src/i18n-messages.ts:234
 msgid "tasks.additional.placeholder"
 msgstr "例如：保留專有名詞，語氣自然。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:68
+#: src/i18n-messages.ts:65
 msgid "translate.additional_description"
 msgstr "例如：這是一部星際大戰電影。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:233
+#: src/i18n-messages.ts:236
 msgid "tasks.context.description"
 msgstr "每個翻譯區塊會包含前後各這麼多行字幕。系統也會自動分析整份字幕，產生整體劇情摘要與詞彙表。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:48
+#: src/i18n-messages.ts:45
 msgid "prompt.name"
 msgstr "編輯的咒語"
 
@@ -479,22 +479,22 @@ msgid "name"
 msgstr "中文（台灣）"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:66
+#: src/i18n-messages.ts:63
 msgid "translate.target_description"
 msgstr "英文，繁體中文，日本語，等等。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:305
+#: src/i18n-messages.ts:289
 msgid "toast.targetLanguageRequired"
 msgstr "請先填寫目標語言"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:37
+#: src/i18n-messages.ts:35
 msgid "api.connection.invalidHost"
 msgstr "請輸入有效的 HTTP 或 HTTPS 網址，且不可包含使用者名稱或密碼。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:38
+#: src/i18n-messages.ts:36
 msgid "api.connection.missing"
 msgstr "請先填寫 API 主機與 API 金鑰。"
 
@@ -504,87 +504,97 @@ msgid "enterModelName"
 msgstr "輸入模型名稱"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:275
+#: src/i18n-messages.ts:267
 msgid "tasks.details.error"
 msgstr "錯誤詳細資訊"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:168
+#: src/i18n-messages.ts:164
 msgid "task.status.error"
 msgstr "失敗"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:178
+#: src/i18n-messages.ts:174
 msgid "task.progress.retry"
 msgstr "自動重試三次後失敗；請按「重試」再次執行"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:74
+#: src/i18n-messages.ts:71
 msgid "translate.failed_to_translate"
 msgstr "無法翻譯該行字幕：{text}"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:184
+#: src/i18n-messages.ts:199
 msgid "tasks.empty.checkpoint"
 msgstr "翻譯失敗時會保留暫存檔，方便拖回繼續；成功後會自動刪除。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:173
+#: src/i18n-messages.ts:169
 msgid "task.progress.fallback"
 msgstr "降級為 Strict 翻譯"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:69
+#: src/i18n-messages.ts:66
 msgid "translate.file"
 msgstr "檔案"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:87
+#: src/i18n-messages.ts:185
+msgid "tasks.table.file"
+msgstr "檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:84
 msgid "translate.file_removed"
 msgstr "檔案已移除"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:104
+#: src/i18n-messages.ts:194
+msgid "tasks.dialog.filesSection"
+msgstr "檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:101
 msgid "settings.interface.title"
 msgstr "一般"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:94
+#: src/i18n-messages.ts:91
 msgid "translate.context.glossary"
 msgstr "詞彙表"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:59
+#: src/i18n-messages.ts:56
 msgid "about.buy_me_a_coffee_description"
 msgstr "如果這個專案對你有幫助，請考慮請我喝杯咖啡，這將會讓我更有動力繼續開發下去。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:209
+#: src/i18n-messages.ts:215
 msgid "tasks.mode.adaptiveOutputNotice"
 msgstr "雙語 ASS 的原文保留原始時間軸，譯文使用智慧重分段後的時間軸。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:76
+#: src/i18n-messages.ts:73
 msgid "translate.input"
 msgstr "輸入"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:278
+#: src/i18n-messages.ts:270
 msgid "tasks.details.usage.input"
 msgstr "輸入 token"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:249
+#: src/i18n-messages.ts:252
 msgid "tasks.output.fontUnavailable"
 msgstr "無法讀取已安裝字體；仍可直接輸入字體名稱。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:206
+#: src/i18n-messages.ts:212
 msgid "tasks.mode.strictDescription"
 msgstr "維持原始字幕數量與時間軸，逐段翻譯。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:136
+#: src/i18n-messages.ts:133
 msgid "settings.prompt.description"
 msgstr "請保留 {lang} 與 {additional} 變數；新增任務時會自動填入。"
 
@@ -594,32 +604,32 @@ msgid "language"
 msgstr "語言"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:64
+#: src/i18n-messages.ts:61
 msgid "translate.language"
 msgstr "語言"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:267
+#: src/i18n-messages.ts:260
 msgid "tasks.details.transcript"
 msgstr "即時逐字稿"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:216
+#: src/i18n-messages.ts:222
 msgid "tasks.model.loading"
 msgstr "正在載入 API 可用模型⋯"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:247
+#: src/i18n-messages.ts:250
 msgid "tasks.output.fontLoading"
 msgstr "正在載入已安裝字體…"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:270
+#: src/i18n-messages.ts:263
 msgid "tasks.details.previewLoading"
 msgstr "正在載入字幕預覽"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:102
+#: src/i18n-messages.ts:99
 msgid "settings.description"
 msgstr "管理 App 與翻譯偏好設定。"
 
@@ -629,12 +639,12 @@ msgid "manualInput"
 msgstr "手動輸入"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:126
+#: src/i18n-messages.ts:123
 msgid "settings.rpm.description"
 msgstr "同一批翻譯每分鐘最多發出的 API 請求數；會與請求間隔共同套用。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:122
+#: src/i18n-messages.ts:119
 msgid "settings.mode.adaptiveDescription"
 msgstr "允許合併或拆分相鄰字幕，改善語序與閱讀體驗。"
 
@@ -649,42 +659,42 @@ msgid "modelName"
 msgstr "模型名稱"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:145
+#: src/i18n-messages.ts:142
 msgid "error.outputPathConflict"
 msgstr "多個任務會寫入同一個輸出檔案。請選擇不同的輸出資料夾，或重新命名其中一個來源檔案。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:99
+#: src/i18n-messages.ts:96
 msgid "update.available"
 msgstr "有新的版本可用"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:62
+#: src/i18n-messages.ts:59
 msgid "translate.next"
 msgstr "下一步"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:88
+#: src/i18n-messages.ts:85
 msgid "translate.no_completed_files"
 msgstr "沒有已完成的檔案可清除"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:248
+#: src/i18n-messages.ts:251
 msgid "tasks.output.fontEmpty"
 msgstr "找不到相符字體；可直接輸入自訂字體名稱。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:221
+#: src/i18n-messages.ts:227
 msgid "tasks.model.noMatch"
 msgstr "找不到模型，可以直接使用自訂模型 ID。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:195
+#: src/i18n-messages.ts:202
 msgid "tasks.model.notSet"
 msgstr "尚未設定模型"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:222
+#: src/i18n-messages.ts:228
 msgid "tasks.model.noneAvailable"
 msgstr "目前沒有可用模型。"
 
@@ -694,122 +704,142 @@ msgid "noModelsFound"
 msgstr "找不到模型"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:269
+#: src/i18n-messages.ts:262
 msgid "tasks.details.noCues"
 msgstr "此檔案沒有可顯示的字幕段落。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:196
+#: src/i18n-messages.ts:203
 msgid "tasks.language.notSet"
 msgstr "尚未設定目標語言"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:143
+#: src/i18n-messages.ts:140
 msgid "error.noValidApiKeys"
 msgstr "未提供有效的 API 金鑰。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:95
+#: src/i18n-messages.ts:92
 msgid "translate.not_translated_yet"
 msgstr "尚未翻譯"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:25
+#: src/i18n-messages.ts:23
 msgid "api.key.notify"
 msgstr "注意：用量由各供應商計費，請確認您的帳號狀態正常並已設定付款方式。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:128
+#: src/i18n-messages.ts:125
 msgid "settings.concurrency.description"
 msgstr "每個檔案同時翻譯的字幕區塊數。若模型需要更一致的語境，可設為 1 依序翻譯。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:120
+#: src/i18n-messages.ts:117
 msgid "settings.mode.strictDescription"
 msgstr "維持原始字幕數量與時間軸，逐段翻譯。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:97
+#: src/i18n-messages.ts:94
 msgid "navigation.openSettings"
 msgstr "開啟設定"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:42
+#: src/i18n-messages.ts:39
 msgid "api.presets.openai"
 msgstr "OpenAI"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:45
+#: src/i18n-messages.ts:42
 msgid "api.presets.openai_compatible"
 msgstr "OpenAI 相容（自訂）"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:44
+#: src/i18n-messages.ts:41
 msgid "api.presets.opencode_go"
 msgstr "OpenCode Go"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:41
+#: src/i18n-messages.ts:38
 msgid "api.presets.openrouter"
 msgstr "OpenRouter"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:250
+#: src/i18n-messages.ts:253
 msgid "tasks.output.translationFontDescription"
 msgstr "選填。輸入已安裝的字體名稱，套用於 ASS 譯文。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:251
+#: src/i18n-messages.ts:254
 msgid "tasks.output.originalFontDescription"
 msgstr "選填。ASS 原文會使用此字體，字級為來源樣式的 70%。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:77
+#: src/i18n-messages.ts:177
+msgid "tasks.empty.dropDescription"
+msgstr "或手動選擇檔案，確認設定後就會開始翻譯。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:74
 msgid "translate.output"
 msgstr "輸出"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:111
+#: src/i18n-messages.ts:108
 msgid "settings.output.title"
 msgstr "輸出"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:252
+#: src/i18n-messages.ts:196
+msgid "tasks.dialog.outputSection"
+msgstr "輸出"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:184
+msgid "tasks.details.output"
+msgstr "輸出檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:255
 msgid "tasks.output.directory"
 msgstr "輸出資料夾"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:234
+#: src/i18n-messages.ts:237
 msgid "tasks.output.label"
 msgstr "輸出格式"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:279
+#: src/i18n-messages.ts:271
 msgid "tasks.details.usage.output"
 msgstr "輸出 token"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:124
+#: src/i18n-messages.ts:191
+msgid "tasks.summary.overall"
+msgstr "整體進度 {progress}%"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:121
 msgid "settings.delay.description"
 msgstr "在每次請求之間暫停，降低供應商限流風險。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:161
+#: src/i18n-messages.ts:157
 msgid "task.status.pending"
 msgstr "等待中"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:113
+#: src/i18n-messages.ts:110
 msgid "settings.performance.title"
 msgstr "效能"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:84
+#: src/i18n-messages.ts:81
 msgid "translate.no_api_key"
 msgstr "請先設定 API 金鑰"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:93
+#: src/i18n-messages.ts:90
 msgid "translate.context.plot_summary"
 msgstr "劇情摘要"
 
@@ -819,127 +849,137 @@ msgid "pressEnterToUse"
 msgstr "按 Enter 使用"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:47
+#: src/i18n-messages.ts:187
+msgid "tasks.table.progress"
+msgstr "進度"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:44
 msgid "prompt.title"
 msgstr "咒語"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:108
+#: src/i18n-messages.ts:105
 msgid "settings.provider"
 msgstr "供應商"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:40
+#: src/i18n-messages.ts:37
 msgid "api.presets.title"
 msgstr "快速預設"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:73
+#: src/i18n-messages.ts:178
+msgid "tasks.drop.release"
+msgstr "放開以加入檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:70
 msgid "translate.subtitleFilter.not_translated"
 msgstr "未翻譯"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:201
+#: src/i18n-messages.ts:207
 msgid "tasks.aria.remove"
 msgstr "移除 {file}"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:166
+#: src/i18n-messages.ts:162
 msgid "task.status.rendering"
 msgstr "渲染中"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:174
+#: src/i18n-messages.ts:170
 msgid "task.progress.rendering"
 msgstr "正在產生字幕輸出"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:290
+#: src/i18n-messages.ts:277
 msgid "tasks.details.preview.origin.repaired"
 msgstr "已修復"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:164
+#: src/i18n-messages.ts:160
 msgid "task.status.repairing"
 msgstr "修復中"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:172
+#: src/i18n-messages.ts:168
 msgid "task.progress.repairing"
 msgstr "正在修復 Adaptive 翻譯結構"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:60
+#: src/i18n-messages.ts:57
 msgid "about.report_issue"
 msgstr "回報問題"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:123
+#: src/i18n-messages.ts:120
 msgid "settings.delay.label"
 msgstr "請求間隔（秒）"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:277
+#: src/i18n-messages.ts:269
 msgid "tasks.details.usage.requests"
 msgstr "請求次數"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:125
+#: src/i18n-messages.ts:122
 msgid "settings.rpm.label"
 msgstr "每分鐘請求上限（RPM）"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:51
+#: src/i18n-messages.ts:48
 msgid "reset.title"
 msgstr "重設"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:81
+#: src/i18n-messages.ts:78
 msgid "translate.reset"
 msgstr "重設"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:52
+#: src/i18n-messages.ts:49
 msgid "reset.name"
 msgstr "重設所有設定"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:116
+#: src/i18n-messages.ts:113
 msgid "settings.advanced.description"
 msgstr "將儲存在本機的設定還原為預設值。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:274
+#: src/i18n-messages.ts:266
 msgid "tasks.details.retry"
 msgstr "重試"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:200
+#: src/i18n-messages.ts:206
 msgid "tasks.aria.retry"
 msgstr "重試 {file} 的翻譯"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:253
+#: src/i18n-messages.ts:256
 msgid "tasks.output.directoryFallback"
 msgstr "與來源字幕檔案相同的資料夾"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:50
+#: src/i18n-messages.ts:47
 msgid "save.title"
 msgstr "儲存"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:82
+#: src/i18n-messages.ts:79
 msgid "translate.save"
 msgstr "儲存"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:246
+#: src/i18n-messages.ts:249
 msgid "tasks.output.fontSearch"
 msgstr "搜尋已安裝字體或輸入字體名稱"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:215
+#: src/i18n-messages.ts:221
 msgid "tasks.model.search"
 msgstr "搜尋模型或輸入自訂模型 ID"
 
@@ -954,12 +994,12 @@ msgid "modelDescription"
 msgstr "選擇一個模型或輸入自訂模型名稱。"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:254
+#: src/i18n-messages.ts:257
 msgid "tasks.output.selecting"
 msgstr "選擇中"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:203
+#: src/i18n-messages.ts:209
 msgid "tasks.dialog.description"
 msgstr "設定這批字幕的翻譯方式，確認後會加入任務並自動開始翻譯。"
 
@@ -969,546 +1009,451 @@ msgid "settings"
 msgstr "設定"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts:103
-msgid "settings.navigation.label"
-msgstr "設定分類"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:298
-msgid "toast.filesSkipped"
-msgstr "已略過 {count} 個不支援的檔案"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:288
-msgid "tasks.details.preview.sourceRange"
-msgstr "來源 {range}"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:61
-msgid "about.special_thanks"
-msgstr "特別感謝"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:237
-msgid "tasks.output.srtOriginalTranslation"
-msgstr "SRT・原文＋譯文"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:235
-msgid "tasks.output.srtTranslation"
-msgstr "SRT・僅譯文"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:236
-msgid "tasks.output.srtBilingual"
-msgstr "SRT・譯文＋原文"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:79
-msgid "translate.start"
-msgstr "開始翻譯"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:119
-msgid "settings.mode.strict"
-msgstr "保留原始分段"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:205
-msgid "tasks.mode.strict"
-msgstr "保留原始分段"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:165
-msgid "task.status.fallback"
-msgstr "Strict 降級"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:291
-msgid "tasks.details.preview.origin.strictFallback"
-msgstr "Strict 降級"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:157
-msgid "error.adaptiveFallbackFailed"
-msgstr "Adaptive 無法修復後，Strict 降級也失敗。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:282
-msgid "tasks.details.warningOrigin"
-msgstr "來源範圍 {range} 使用了 Strict 降級。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:118
-msgid "settings.mode.description"
-msgstr "保留原始分段會逐段翻譯；智慧重分段可合併或拆分相鄰字幕，並輸出純譯文 SRT 或雙語 ASS。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:132
-msgid "settings.prompt.strictLabel"
-msgstr "保留原始分段翻譯提示詞"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:127
-msgid "settings.concurrency.label"
-msgstr "字幕區塊併發數"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:183
-msgid "tasks.empty.formats"
-msgstr "支援格式：ass、ssa、srt、vtt，以及翻譯暫存 JSON。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:212
-msgid "tasks.mode.switchToStrict"
-msgstr "切回 Strict 以使用這些檔案。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:65
-msgid "translate.target"
-msgstr "目標語言"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:227
-msgid "tasks.language.label"
-msgstr "目標語言"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:303
-msgid "toast.taskRemoved"
-msgstr "任務已移除"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:29
-msgid "api.connection.test"
-msgstr "測試連線"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:30
-msgid "api.connection.testing"
-msgstr "測試中…"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:151
-msgid "error.adaptiveIncompatibleCheckpoint"
-msgstr "Adaptive checkpoint 與此來源或設定不相容。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:150
-msgid "error.adaptiveInvalidCheckpoint"
-msgstr "Adaptive checkpoint 無效。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:153
-msgid "error.adaptivePlaceholderMismatch"
-msgstr "Adaptive 翻譯變更了受保護的字幕標記。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:158
-msgid "error.adaptiveIncompleteCoverage"
-msgstr "Adaptive 翻譯未涵蓋所有可翻譯的來源片段。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:152
-msgid "error.adaptiveInvalidPartition"
-msgstr "Adaptive 翻譯未正確涵蓋字幕片段。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:300
-msgid "toast.outputDirectoryUnavailable"
-msgstr "目前環境無法選擇輸出資料夾"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:295
-msgid "toast.modelListUnavailable"
-msgstr "目前環境無法載入模型清單"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:39
-msgid "api.connection.unavailable"
-msgstr "目前環境無法測試 API 連線。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:21
-msgid "delay.description"
-msgstr "在翻譯完成後休息多久才開始翻譯下一行字幕，調高這個值可以有效避免因金鑰使用頻率過高導致失敗的問題，單位為秒。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:147
-msgid "error.incompleteModelOutput"
-msgstr "模型在完成翻譯前停止輸出。請重試或改用其他模型。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:49
-msgid "prompt.description"
-msgstr "使用 ChatGPT 時所使用的咒語，你可以在此更改咒語，另外 <code>&#123;&#123;lang&#125;&#125;</code> 用於指定語言，<code>&#123;&#123;additional&#125;&#125;</code> 用於附加備註，上述欄位將於翻譯時自動帶入內容，修改咒語時請務必保留這些欄位。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:139
-msgid "error.inputPathNotFile"
-msgstr "選取的翻譯輸入路徑不是檔案。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:155
-msgid "error.adaptiveInsufficientDuration"
-msgstr "翻譯字幕的顯示時間不足。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:142
-msgid "error.incompatibleCheckpoint"
-msgstr "翻譯暫存 JSON 無效或版本不相容。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:141
-msgid "error.invalidCheckpoint"
-msgstr "翻譯暫存 JSON 無效。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:110
-msgid "settings.translation.description"
-msgstr "這些選項會套用到之後新增的任務。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:27
-msgid "api.host.insecure"
-msgstr "此連線未加密，API 金鑰與字幕會以明文傳送，請只在信任的網路中使用 HTTP。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:28
-msgid "api.host.description"
-msgstr "這通常用於繞過防火牆封鎖，若這個應用程式可以正常運作，則不需要更改此設定。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:53
-msgid "reset.prompt"
-msgstr "這將會清空所有設定，並將所有設定恢復為預設值，確定要重設嗎？"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:46
-msgid "api.presets.recommendation"
-msgstr "建議：若直接使用 OpenAI 容易遇到 RPM 限制，請先試用 OpenRouter。它的路由選項通常更有彈性，但實際 RPM 仍會依方案、模型與供應商而異；字幕翻譯通常使用小型模型就足夠。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:75
-msgid "translate.tokens"
-msgstr "詞元"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:163
-msgid "task.status.translating"
-msgstr "翻譯中"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:171
-msgid "task.progress.translating"
-msgstr "翻譯字幕內容"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:80
-msgid "translate.translating"
-msgstr "翻譯中..."
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:109
-msgid "settings.translation.title"
-msgstr "翻譯"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:83
-msgid "translate.translation_completed"
-msgstr "翻譯完成"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:294
-msgid "toast.translationCompleted"
-msgstr "翻譯完成：{file}"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:293
-msgid "toast.translationFailed"
-msgstr "翻譯失敗：{error}"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:179
-msgid "task.progress.failedSummary"
-msgstr "翻譯失敗。請開啟詳細資訊查看錯誤，或重新嘗試。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:176
-msgid "task.progress.done"
-msgstr "已輸出翻譯檔案"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:299
-msgid "toast.translationInProgress"
-msgstr "翻譯進行中，請稍後再新增任務"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:307
-msgid "toast.translationJobFailed"
-msgstr "翻譯工作失敗：{error}"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:204
-msgid "tasks.mode.label"
-msgstr "翻譯模式"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:213
-msgid "tasks.model.label"
-msgstr "翻譯模型"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:229
-msgid "tasks.additional.label"
-msgstr "翻譯提示"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:131
-msgid "settings.prompt.label"
-msgstr "翻譯提示詞"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:146
-msgid "error.repetitiveModelOutput"
-msgstr "模型開始異常重複輸出，因此已停止翻譯。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:273
-msgid "tasks.details.previewRetry"
-msgstr "再試一次"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:301
-msgid "toast.outputDirectoryFailed"
-msgstr "無法選擇輸出資料夾"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:302
-msgid "toast.subtitleLoadFailed"
-msgstr "無法載入字幕內容"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:272
-msgid "tasks.details.previewError"
-msgstr "無法載入字幕預覽"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:296
-msgid "toast.modelListFailed"
-msgstr "無法載入模型清單"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:297
-msgid "toast.fileReadFailed"
-msgstr "無法讀取檔案"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:308
-msgid "toast.unknownError"
-msgstr "未知錯誤"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:144
-msgid "error.unsupportedFileExtension"
-msgstr "不支援的檔案副檔名。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:211
-msgid "tasks.mode.unsupportedFiles"
-msgstr "Adaptive 模式不支援"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:140
-msgid "error.unsupportedSubtitleFormat"
-msgstr "不支援的字幕格式。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:138
-msgid "error.unsupportedInputFile"
-msgstr "不支援的翻譯輸入檔案。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:276
-msgid "tasks.details.usage"
-msgstr "用量"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:78
-msgid "translate.USD"
-msgstr "美金"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:219
-msgid "tasks.model.useCustom"
-msgstr "使用「{model}」"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:245
-msgid "tasks.output.fontUseDefault"
-msgstr "沿用字幕樣式字體"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:244
-msgid "tasks.output.fontPlaceholder"
-msgstr "沿用字幕樣式字體"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:135
-msgid "settings.prompt.adaptiveDescription"
-msgstr "選擇「智慧重分段」時使用。請保留 {lang} 與 {additional} 變數；新增任務時會自動填入。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:134
-msgid "settings.prompt.strictDescription"
-msgstr "選擇「保留原始分段」時使用。請保留 {lang} 與 {additional} 變數；新增任務時會自動填入。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:43
-msgid "api.presets.vercel_gateway"
-msgstr "Vercel AI Gateway"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:56
-msgid "about.version"
-msgstr "版本"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:100
-msgid "update.description"
-msgstr "版本 {version} 已可下載。查看更新內容並安裝最新版本。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:198
-msgid "tasks.aria.viewDetails"
-msgstr "查看 {file} 翻譯詳情"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:101
-msgid "update.view"
-msgstr "查看更新"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:169
-msgid "task.progress.waiting"
-msgstr "等待開始"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:281
-msgid "tasks.details.warnings"
-msgstr "警告"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:24
-msgid "api.key.description"
-msgstr "您可以選擇供應商（例如 OpenRouter、OpenAI 等）並於該供應商建立 API 金鑰。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts:107
-msgid "settings.api.description"
-msgstr "API 金鑰只會儲存在本機瀏覽器的本地儲存空間。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.empty.dropTitle"
-msgstr "將字幕檔拖放到這裡"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.empty.dropDescription"
-msgstr "或手動選擇檔案，確認設定後就會開始翻譯。"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.drop.release"
-msgstr "放開以加入檔案"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.summary.total"
-msgstr "{count} 個任務"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.summary.active"
-msgstr "{count} 個進行中"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.summary.failed"
-msgstr "{count} 個失敗"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.dialog.submit"
-msgstr "開始翻譯 {count} 個檔案"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.output.directoryReset"
-msgstr "改回來源資料夾"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.details.output"
-msgstr "輸出檔案"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.table.file"
-msgstr "檔案"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.table.status"
-msgstr "狀態"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.table.progress"
-msgstr "進度"
-
-#. js-lingui-explicit-id
-#: src/i18n-messages.ts
+#: src/i18n-messages.ts:188
 msgid "tasks.table.settings"
 msgstr "設定"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.table.actions"
-msgstr "動作"
+#: src/i18n-messages.ts:100
+msgid "settings.navigation.label"
+msgstr "設定分類"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.summary.pending"
-msgstr "{count} 個等待中"
+#: src/i18n-messages.ts:283
+msgid "toast.filesSkipped"
+msgstr "已略過 {count} 個不支援的檔案"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.summary.overall"
-msgstr "整體進度 {progress}%"
+#: src/i18n-messages.ts:275
+msgid "tasks.details.preview.sourceRange"
+msgstr "來源 {range}"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.dialog.advanced"
-msgstr "進階設定"
+#: src/i18n-messages.ts:58
+msgid "about.special_thanks"
+msgstr "特別感謝"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.dialog.advancedCustomized"
-msgstr "已自訂"
+#: src/i18n-messages.ts:240
+msgid "tasks.output.srtOriginalTranslation"
+msgstr "SRT・原文＋譯文"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.dialog.filesSection"
-msgstr "檔案"
+#: src/i18n-messages.ts:238
+msgid "tasks.output.srtTranslation"
+msgstr "SRT・僅譯文"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts
+#: src/i18n-messages.ts:239
+msgid "tasks.output.srtBilingual"
+msgstr "SRT・譯文＋原文"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:76
+msgid "translate.start"
+msgstr "開始翻譯"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:182
+msgid "tasks.dialog.submit"
+msgstr "開始翻譯 {count} 個檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:186
+msgid "tasks.table.status"
+msgstr "狀態"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:116
+msgid "settings.mode.strict"
+msgstr "保留原始分段"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:211
+msgid "tasks.mode.strict"
+msgstr "保留原始分段"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:161
+msgid "task.status.fallback"
+msgstr "Strict 降級"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:278
+msgid "tasks.details.preview.origin.strictFallback"
+msgstr "Strict 降級"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:154
+msgid "error.adaptiveFallbackFailed"
+msgstr "Adaptive 無法修復後，Strict 降級也失敗。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:274
+msgid "tasks.details.warningOrigin"
+msgstr "來源範圍 {range} 使用了 Strict 降級。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:115
+msgid "settings.mode.description"
+msgstr "保留原始分段會逐段翻譯；智慧重分段可合併或拆分相鄰字幕，並輸出純譯文 SRT 或雙語 ASS。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:129
+msgid "settings.prompt.strictLabel"
+msgstr "保留原始分段翻譯提示詞"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:124
+msgid "settings.concurrency.label"
+msgstr "字幕區塊併發數"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:198
+msgid "tasks.empty.formats"
+msgstr "支援格式：ass、ssa、srt、vtt，以及翻譯暫存 JSON。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:218
+msgid "tasks.mode.switchToStrict"
+msgstr "切回 Strict 以使用這些檔案。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:62
+msgid "translate.target"
+msgstr "目標語言"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:231
+msgid "tasks.language.label"
+msgstr "目標語言"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:287
+msgid "toast.taskRemoved"
+msgstr "任務已移除"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:27
+msgid "api.connection.test"
+msgstr "測試連線"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:28
+msgid "api.connection.testing"
+msgstr "測試中…"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:148
+msgid "error.adaptiveIncompatibleCheckpoint"
+msgstr "Adaptive checkpoint 與此來源或設定不相容。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:147
+msgid "error.adaptiveInvalidCheckpoint"
+msgstr "Adaptive checkpoint 無效。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:150
+msgid "error.adaptivePlaceholderMismatch"
+msgstr "Adaptive 翻譯變更了受保護的字幕標記。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:155
+msgid "error.adaptiveIncompleteCoverage"
+msgstr "Adaptive 翻譯未涵蓋所有可翻譯的來源片段。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:149
+msgid "error.adaptiveInvalidPartition"
+msgstr "Adaptive 翻譯未正確涵蓋字幕片段。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:19
+msgid "delay.description"
+msgstr "在翻譯完成後休息多久才開始翻譯下一行字幕，調高這個值可以有效避免因金鑰使用頻率過高導致失敗的問題，單位為秒。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:144
+msgid "error.incompleteModelOutput"
+msgstr "模型在完成翻譯前停止輸出。請重試或改用其他模型。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:46
+msgid "prompt.description"
+msgstr "使用 ChatGPT 時所使用的咒語，你可以在此更改咒語，另外 <code>&#123;&#123;lang&#125;&#125;</code> 用於指定語言，<code>&#123;&#123;additional&#125;&#125;</code> 用於附加備註，上述欄位將於翻譯時自動帶入內容，修改咒語時請務必保留這些欄位。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:136
+msgid "error.inputPathNotFile"
+msgstr "選取的翻譯輸入路徑不是檔案。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:152
+msgid "error.adaptiveInsufficientDuration"
+msgstr "翻譯字幕的顯示時間不足。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:139
+msgid "error.incompatibleCheckpoint"
+msgstr "翻譯暫存 JSON 無效或版本不相容。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:138
+msgid "error.invalidCheckpoint"
+msgstr "翻譯暫存 JSON 無效。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:107
+msgid "settings.translation.description"
+msgstr "這些選項會套用到之後新增的任務。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:25
+msgid "api.host.insecure"
+msgstr "此連線未加密，API 金鑰與字幕會以明文傳送，請只在信任的網路中使用 HTTP。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:26
+msgid "api.host.description"
+msgstr "這通常用於繞過防火牆封鎖，若這個應用程式可以正常運作，則不需要更改此設定。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:50
+msgid "reset.prompt"
+msgstr "這將會清空所有設定，並將所有設定恢復為預設值，確定要重設嗎？"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:43
+msgid "api.presets.recommendation"
+msgstr "建議：若直接使用 OpenAI 容易遇到 RPM 限制，請先試用 OpenRouter。它的路由選項通常更有彈性，但實際 RPM 仍會依方案、模型與供應商而異；字幕翻譯通常使用小型模型就足夠。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:72
+msgid "translate.tokens"
+msgstr "詞元"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:159
+msgid "task.status.translating"
+msgstr "翻譯中"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:167
+msgid "task.progress.translating"
+msgstr "翻譯字幕內容"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:77
+msgid "translate.translating"
+msgstr "翻譯中..."
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:106
+msgid "settings.translation.title"
+msgstr "翻譯"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:195
 msgid "tasks.dialog.translationSection"
 msgstr "翻譯"
 
 #. js-lingui-explicit-id
-#: src/i18n-messages.ts
-msgid "tasks.dialog.outputSection"
-msgstr "輸出"
+#: src/i18n-messages.ts:80
+msgid "translate.translation_completed"
+msgstr "翻譯完成"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:280
+msgid "toast.translationCompleted"
+msgstr "翻譯完成：{file}"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:279
+msgid "toast.translationFailed"
+msgstr "翻譯失敗：{error}"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:175
+msgid "task.progress.failedSummary"
+msgstr "翻譯失敗。請開啟詳細資訊查看錯誤，或重新嘗試。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:172
+msgid "task.progress.done"
+msgstr "已輸出翻譯檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:284
+msgid "toast.translationInProgress"
+msgstr "翻譯進行中，請稍後再新增任務"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:291
+msgid "toast.translationJobFailed"
+msgstr "翻譯工作失敗：{error}"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:210
+msgid "tasks.mode.label"
+msgstr "翻譯模式"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:219
+msgid "tasks.model.label"
+msgstr "翻譯模型"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:233
+msgid "tasks.additional.label"
+msgstr "翻譯提示"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:128
+msgid "settings.prompt.label"
+msgstr "翻譯提示詞"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:143
+msgid "error.repetitiveModelOutput"
+msgstr "模型開始異常重複輸出，因此已停止翻譯。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:265
+msgid "tasks.details.previewRetry"
+msgstr "再試一次"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:285
+msgid "toast.outputDirectoryFailed"
+msgstr "無法選擇輸出資料夾"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:286
+msgid "toast.subtitleLoadFailed"
+msgstr "無法載入字幕內容"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:264
+msgid "tasks.details.previewError"
+msgstr "無法載入字幕預覽"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:281
+msgid "toast.modelListFailed"
+msgstr "無法載入模型清單"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:282
+msgid "toast.fileReadFailed"
+msgstr "無法讀取檔案"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:292
+msgid "toast.unknownError"
+msgstr "未知錯誤"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:141
+msgid "error.unsupportedFileExtension"
+msgstr "不支援的檔案副檔名。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:217
+msgid "tasks.mode.unsupportedFiles"
+msgstr "Adaptive 模式不支援"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:137
+msgid "error.unsupportedSubtitleFormat"
+msgstr "不支援的字幕格式。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:135
+msgid "error.unsupportedInputFile"
+msgstr "不支援的翻譯輸入檔案。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:268
+msgid "tasks.details.usage"
+msgstr "用量"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:75
+msgid "translate.USD"
+msgstr "美金"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:225
+msgid "tasks.model.useCustom"
+msgstr "使用「{model}」"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:248
+msgid "tasks.output.fontUseDefault"
+msgstr "沿用字幕樣式字體"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:183
+msgid "tasks.output.directoryReset"
+msgstr "改回來源資料夾"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:247
+msgid "tasks.output.fontPlaceholder"
+msgstr "沿用字幕樣式字體"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:132
+msgid "settings.prompt.adaptiveDescription"
+msgstr "選擇「智慧重分段」時使用。請保留 {lang} 與 {additional} 變數；新增任務時會自動填入。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:131
+msgid "settings.prompt.strictDescription"
+msgstr "選擇「保留原始分段」時使用。請保留 {lang} 與 {additional} 變數；新增任務時會自動填入。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:40
+msgid "api.presets.vercel_gateway"
+msgstr "Vercel AI Gateway"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:53
+msgid "about.version"
+msgstr "版本"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:97
+msgid "update.description"
+msgstr "版本 {version} 已可下載。查看更新內容並安裝最新版本。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:205
+msgid "tasks.aria.viewDetails"
+msgstr "查看 {file} 翻譯詳情"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:98
+msgid "update.view"
+msgstr "查看更新"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:165
+msgid "task.progress.waiting"
+msgstr "等待開始"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:273
+msgid "tasks.details.warnings"
+msgstr "警告"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:22
+msgid "api.key.description"
+msgstr "您可以選擇供應商（例如 OpenRouter、OpenAI 等）並於該供應商建立 API 金鑰。"
+
+#. js-lingui-explicit-id
+#: src/i18n-messages.ts:104
+msgid "settings.api.description"
+msgstr "API 金鑰只會儲存在本機瀏覽器的本地儲存空間。"

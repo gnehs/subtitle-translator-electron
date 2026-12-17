@@ -1,20 +1,14 @@
 {
-  "name": "subtitle-translator-electron",
+  "name": "subtitle-translator",
   "version": "2.2.0",
-  "main": "dist-electron/main/index.js",
-  "description": "Translate subtitle using ChatGPT",
+  "description": "Translate subtitles with large language models",
   "author": "gnehs",
   "license": "MIT",
   "private": true,
   "packageManager": "pnpm@11.15.1",
-  "debug": {
-    "env": {
-      "VITE_DEV_SERVER_URL": "http://127.0.0.1:7777/"
-    }
-  },
   "scripts": {
-    "dev": "vite",
-    "build": "pnpm run check && vite build && electron-builder --publish never",
+    "dev": "tauri dev",
+    "build": "pnpm run check && tauri build",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
     "test": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test",
     "check": "pnpm run typecheck && pnpm run test",
@@ -23,7 +17,9 @@
     "e2e": "playwright test",
     "i18n:extract": "lingui extract",
     "i18n:compile": "lingui compile",
-    "og:generate": "node scripts/generate-social-preview.mjs"
+    "og:generate": "node scripts/generate-social-preview.mjs",
+    "tauri": "tauri",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "devDependencies": {
     "@lingui/babel-plugin-lingui-macro": "^6.6.0",
@@ -32,19 +28,17 @@
     "@playwright/test": "^1.62.1",
     "@rolldown/plugin-babel": "^0.2.3",
     "@tailwindcss/vite": "^4.3.3",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@types/tiny-async-pool": "^2.0.3",
     "@vitejs/plugin-react": "^6.0.5",
-    "electron": "^43.2.0",
-    "electron-builder": "^26.15.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "tailwindcss": "^4.3.3",
     "takumi-js": "^2.5.4",
     "typescript": "^7.0.2",
-    "vite": "^8.2.0",
-    "vite-electron-plugin": "^0.8.3"
+    "vite": "^8.2.0"
   },
   "engines": {
     "node": ">=24.17.0"
@@ -56,6 +50,11 @@
     "@lingui/react": "^6.6.0",
     "@noble/hashes": "^2.5.0",
     "@reduxjs/toolkit": "^2.12.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-http": "^2.10.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "@tauri-apps/plugin-os": "^2.4.0",
     "ai": "^7.0.48",
     "ass-parser": "^0.2.0",
     "ass-stringify": "^0.1.3",

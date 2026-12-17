@@ -20,11 +20,40 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        include:
+          - os: macos-latest
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+            tauri-args: --target universal-apple-darwin --bundles dmg
+            bundle: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            extension: dmg
+          - os: windows-latest
+            tauri-args: --bundles nsis
+            bundle: src-tauri/target/release/bundle/nsis/*-setup.exe
+            extension: exe
+          - os: ubuntu-22.04
+            tauri-args: --bundles appimage
+            bundle: src-tauri/target/release/bundle/appimage/*.AppImage
+            extension: AppImage
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v6
+
+      - name: Install Linux Build Dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-targets }}
+
+      - name: Cache Rust Build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
 
       - name: Setup pnpm
         run: npm i -g pnpm
@@ -44,17 +73,29 @@ jobs:
           RELEASE_VERSION: ${{ github.ref_name }}
         run: pnpm version "$RELEASE_VERSION" --no-git-tag-version --allow-same-version
 
+      - name: Run Checks
+        run: pnpm run check
+
       - name: Build Release Files
-        run: pnpm run build
+        run: pnpm tauri build ${{ matrix.tauri-args }}
+
+      # Keep the asset names of the Electron releases so download links and
+      # the Homebrew cask keep working.
+      - name: Collect Release Files
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: |
+          mkdir -p release
+          files=( ${{ matrix.bundle }} )
+          test "${#files[@]}" -eq 1
+          cp "${files[0]}" "release/subtitle-translator_${RELEASE_VERSION}.${{ matrix.extension }}"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
           name: release_on_${{ matrix.os }}
-          path: |
-            release/*.dmg
-            release/*.exe
-            release/*.AppImage
+          path: release/*
           if-no-files-found: error
           retention-days: 5
 

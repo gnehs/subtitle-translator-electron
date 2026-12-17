@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { SubtitleFile } from "@/types/electron-api";
+import type { SubtitleFile } from "@/types/desktop-api";
 
 interface FileState {
   value: SubtitleFile[];
