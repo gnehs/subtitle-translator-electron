@@ -14,6 +14,7 @@ import { hostPlatform, readTextFile } from "../../backend/platform/host";
 import { setClientVersion } from "../../backend/utils/ai-provider";
 import type { BatchProgress, DesktopAPI, FileDragDropEvent } from "@/types/desktop-api";
 import { installApplicationMenu } from "./app-menu";
+import { legacySettingsImportedKey } from "./localSettings";
 
 const allowedExternalHosts = new Set([
   "github.com",
@@ -60,9 +61,27 @@ function interceptExternalLinks(): void {
   );
 }
 
-export function initializeDesktop(): void {
+/**
+ * Copies settings from the Electron releases once, before the UI reads
+ * localStorage. Settings already present in this build are left alone.
+ */
+async function importLegacySettings(): Promise<void> {
+  if (localStorage.getItem(legacySettingsImportedKey) !== null) return;
+  try {
+    const settings = await invoke<Record<string, string>>("read_legacy_settings");
+    for (const [key, value] of Object.entries(settings)) {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+    }
+  } catch (error) {
+    console.warn("Could not import settings from the Electron version:", error);
+  }
+  localStorage.setItem(legacySettingsImportedKey, "1");
+}
+
+export async function initializeDesktop(): Promise<void> {
   setClientVersion(__APP_VERSION__);
   interceptExternalLinks();
+  await importLegacySettings();
 }
 
 export const desktop: DesktopAPI = {

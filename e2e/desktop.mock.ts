@@ -4,7 +4,7 @@ function unavailable(): never {
   throw new Error("Not available in the browser test build");
 }
 
-export function initializeDesktop(): void {}
+export async function initializeDesktop(): Promise<void> {}
 
 export const desktop: DesktopAPI = {
   platform: "linux",

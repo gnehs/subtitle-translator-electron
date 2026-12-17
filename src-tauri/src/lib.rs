@@ -1,5 +1,6 @@
 mod fonts;
 mod host;
+mod legacy;
 
 use tauri::Manager;
 
@@ -26,6 +27,7 @@ pub fn run() {
             host::rename_path,
             host::resolve_real_path,
             host::write_text_file_atomic,
+            legacy::read_legacy_settings,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the Subtitle Translator application");

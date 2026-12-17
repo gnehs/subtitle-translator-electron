@@ -18,6 +18,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 dunce = "1"
 fontdb = "0.23"
+rusty-leveldb = "4.0.2"
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
@@ -25,9 +26,8 @@ tauri-plugin-http = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-os = "2"
 tauri-plugin-single-instance = "2"
-
-[dev-dependencies]
 tempfile = "3"
+
 
 [profile.release]
 codegen-units = 1

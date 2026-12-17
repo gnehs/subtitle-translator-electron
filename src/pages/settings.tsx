@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { dynamicActivate, useTranslation } from "@/i18n";
 import { desktop } from "@/lib/desktop";
+import { clearLocalSettings } from "@/lib/localSettings";
 import { useLocalStorage } from "usehooks-ts";
 import {
   useAPIHost,
@@ -209,7 +210,7 @@ export default function Settings() {
 
   const resetAll = () => {
     if (confirm(t("reset.prompt"))) {
-      localStorage.clear();
+      clearLocalSettings();
       window.location.reload();
     }
   };

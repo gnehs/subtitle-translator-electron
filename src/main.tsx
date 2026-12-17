@@ -37,10 +37,10 @@ const router = createHashRouter([
     element: <About />,
   },
 ]);
-const initialLocale = parseStoredLocale(localStorage.getItem("language"));
 
 async function bootstrap() {
-  initializeDesktop();
+  await initializeDesktop();
+  const initialLocale = parseStoredLocale(localStorage.getItem("language"));
   const activatedLocale = await dynamicActivate(initialLocale);
   syncNativeMenuLocale(activatedLocale);
 
