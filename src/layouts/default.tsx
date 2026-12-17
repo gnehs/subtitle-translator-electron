@@ -20,7 +20,7 @@ function CheckUpdate() {
   useEffect(() => {
     const controller = new AbortController();
     fetch(
-      "https://api.github.com/repos/gnehs/subtitle-translator-electron/releases/latest",
+      "https://api.github.com/repos/gnehs/subtitle-translator/releases/latest",
       { signal: controller.signal }
     )
       .then((response) => (response.ok ? response.json() : null))
@@ -59,7 +59,7 @@ function CheckUpdate() {
             onClick={() => {
               toast.dismiss(toastId);
               void desktop.openExternal(
-                "https://github.com/gnehs/subtitle-translator-electron/releases/latest"
+                "https://github.com/gnehs/subtitle-translator/releases/latest"
               );
             }}
           >

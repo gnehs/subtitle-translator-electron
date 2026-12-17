@@ -19,7 +19,7 @@ test("about shows project links and build metadata", async ({ page }) => {
   await expect(page.getByText(/^\d+\.\d+\.\d+$/)).toBeVisible();
   await expect(page.getByRole("link", { name: "GitHub" })).toHaveAttribute(
     "href",
-    "https://github.com/gnehs/subtitle-translator-electron",
+    "https://github.com/gnehs/subtitle-translator",
   );
   await expect(
     page.getByRole("link", { name: "Buy Me a Coffee" }),
@@ -28,7 +28,7 @@ test("about shows project links and build metadata", async ({ page }) => {
     page.getByRole("link").filter({ hasText: /^[0-9a-f]{7}$/i }),
   ).toHaveAttribute(
     "href",
-    /https:\/\/github\.com\/gnehs\/subtitle-translator-electron\/commit\/[0-9a-f]{7}$/i,
+    /https:\/\/github\.com\/gnehs\/subtitle-translator\/commit\/[0-9a-f]{7}$/i,
   );
 });
 

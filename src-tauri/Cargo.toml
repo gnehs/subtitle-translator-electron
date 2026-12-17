@@ -4,7 +4,7 @@ version = "2.2.0"
 description = "Translate subtitles with large language models"
 authors = ["gnehs"]
 license = "MIT"
-repository = "https://github.com/gnehs/subtitle-translator-electron"
+repository = "https://github.com/gnehs/subtitle-translator"
 edition = "2024"
 rust-version = "1.96"
 

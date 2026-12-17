@@ -28,7 +28,7 @@
 - **Adaptive:** Accepts `.srt` and `.vtt` input and outputs translated SRT or bilingual ASS. It can merge or split adjacent cues, apply local repairs, and use a per-scene Strict fallback when repair cannot recover a valid result.
 - Adaptive bilingual ASS keeps original cues on their source timeline and translated cues on the independently generated Adaptive timeline. ASS/SSA input remains unsupported. Completed Adaptive jobs keep a `.translation.json` project checkpoint for resume and layout-only rerender.
 
-## [Download](https://github.com/gnehs/subtitle-translator-electron/releases/latest)
+## [Download](https://github.com/gnehs/subtitle-translator/releases/latest)
 
 Install with Homebrew:
 
@@ -37,7 +37,7 @@ brew install --cask gnehs/tap/subtitle-translator-electron
 ```
 
 Download the latest stable version from the
-[Releases](https://github.com/gnehs/subtitle-translator-electron/releases/latest)
+[Releases](https://github.com/gnehs/subtitle-translator/releases/latest)
 page
 
 ## Development

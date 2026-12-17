@@ -132,9 +132,9 @@ jobs:
           body: |
             ### Download
             ${{ env.IS_PRERELEASE == 'true' && '> This is a pre-release for testing. Homebrew stays on the latest stable version.' || '- Homebrew: `brew install --cask gnehs/tap/subtitle-translator-electron`' }}
-            - [Windows](https://github.com/gnehs/subtitle-translator-electron/releases/download/${{ github.ref_name }}/subtitle-translator_${{ github.ref_name }}.exe)
-            - [macOS](https://github.com/gnehs/subtitle-translator-electron/releases/download/${{ github.ref_name }}/subtitle-translator_${{ github.ref_name }}.dmg)
-            - [Linux](https://github.com/gnehs/subtitle-translator-electron/releases/download/${{ github.ref_name }}/subtitle-translator_${{ github.ref_name }}.AppImage)
+            - [Windows](https://github.com/gnehs/subtitle-translator/releases/download/${{ github.ref_name }}/subtitle-translator_${{ github.ref_name }}.exe)
+            - [macOS](https://github.com/gnehs/subtitle-translator/releases/download/${{ github.ref_name }}/subtitle-translator_${{ github.ref_name }}.dmg)
+            - [Linux](https://github.com/gnehs/subtitle-translator/releases/download/${{ github.ref_name }}/subtitle-translator_${{ github.ref_name }}.AppImage)
       - name: Trigger Homebrew tap update
         if: env.IS_PRERELEASE != 'true'
         env:

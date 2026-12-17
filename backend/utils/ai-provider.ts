@@ -29,7 +29,7 @@ export function getProviderHeaders({
 }): Record<string, string> {
   return {
     // OpenRouter app attribution
-    "HTTP-Referer": "https://github.com/gnehs/subtitle-translator-electron",
+    "HTTP-Referer": "https://github.com/gnehs/subtitle-translator",
     "X-Title": "Subtitle Translator",
     // OpenCode Go routes and caches prompts per session
     ...(sessionId && isOpenCodeHost(apiHost)
